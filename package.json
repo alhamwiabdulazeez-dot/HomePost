@@ -1,0 +1,11 @@
+{
+  "name": "homepost",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HomePost - UK property listings marketplace",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "engines": { "node": ">=22.5" }
+}

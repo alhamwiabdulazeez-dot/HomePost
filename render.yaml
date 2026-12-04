@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: homepost
+    runtime: docker
+    plan: starter
+    healthCheckPath: /robots.txt
+    disk:
+      name: homepost-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: BASE_URL
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false

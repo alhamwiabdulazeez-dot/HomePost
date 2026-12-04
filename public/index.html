@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HomePost – Find your next home</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1f3d'/%3E%3Cpath d='M6 16 16 7l10 9v9H6z' fill='%23c9a227'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var t = localStorage.getItem('hp_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+  <link rel="stylesheet" href="/style.css">
+  <!--SEO_HEAD-->
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap bar">
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span><span>Home<b>Post</b></span></a>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
+        <nav id="nav" aria-label="Main"></nav>
+        <button id="theme" class="theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode"></button>
+      </div>
+    </div>
+  </header>
+  <main id="app" class="wrap" tabindex="-1"><!--SEO_BODY--></main>
+  <footer class="footer">
+    <div class="wrap">© HomePost · Browsing is always free · Sellers pay per listing<br><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/cookies">Cookies</a></div>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/legal.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
