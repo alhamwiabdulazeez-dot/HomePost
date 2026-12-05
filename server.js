@@ -819,6 +819,7 @@ function servePage(req, res, url) {
   let html;
   try { html = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8'); } catch { throw new HttpError(500, 'Page unavailable'); }
   const og = (k, v) => `<meta property="${k}" content="${esc(v)}">`;
+  if (!info.image) info.image = BASE_URL + '/og-image.png'; // default share preview (logo card) when a page has no photo
   const head = [
     `<meta name="description" content="${esc(info.desc)}">`, `<meta name="robots" content="${info.robots}">`,
     info.canonical && `<link rel="canonical" href="${esc(info.canonical)}">`,

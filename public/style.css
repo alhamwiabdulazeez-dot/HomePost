@@ -21,7 +21,9 @@ main.wrap { padding-top: 24px; padding-bottom: 60px; min-height: 70vh; outline: 
 
 .topbar { background: var(--header); position: sticky; top: 0; z-index: 10; border-bottom: 2px solid var(--gold); }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 12px; }
-.logo { font-size: 1.55rem; font-weight: 700; text-decoration: none; color: #fff !important; display: flex; align-items: center; gap: 10px; letter-spacing: .01em; }
+.logo { font-size: 1.7rem; font-weight: 700; text-decoration: none; color: #fff !important; display: flex; align-items: center; gap: 8px; letter-spacing: -.02em; font-family: 'Segoe UI', system-ui, Helvetica, Arial, sans-serif; }
+.logo-pin { width: 34px; height: 34px; flex: none; }
+.logo-pin .cut { fill: var(--header); }
 .logo b { color: var(--gold); }
 .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--gold); position: relative; display: inline-block; }
 .logo-mark::after { content: ""; position: absolute; inset: 6px 5px 5px; background: var(--navy); clip-path: polygon(50% 0, 100% 45%, 100% 100%, 0 100%, 0 45%); }

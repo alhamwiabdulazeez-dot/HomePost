@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>HomePost – Find your next home</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1f3d'/%3E%3Cpath d='M6 16 16 7l10 9v9H6z' fill='%23c9a227'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script>
     (function () {
       var t = localStorage.getItem('hp_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -17,7 +18,7 @@
 <body>
   <header class="topbar">
     <div class="wrap bar">
-      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span><span>Home<b>Post</b></span></a>
+      <a class="logo" href="/"><svg class="logo-pin" viewBox="0 0 76 76" aria-hidden="true"><path d="M38 3C21 3 9 15.5 9 31c0 18 29 43 29 43s29-25 29-43C67 15.5 55 3 38 3Z" fill="#c9a227"/><path class="cut" d="M38 17 55 32h-5v15H26V32h-5Z"/><rect x="34" y="37" width="8" height="10" rx="1" fill="#c9a227"/></svg><span>homepost<b>.</b></span></a>
       <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
         <nav id="nav" aria-label="Main"></nav>
         <button id="theme" class="theme-toggle" type="button" aria-label="Switch between light and dark mode" title="Light / dark mode"></button>

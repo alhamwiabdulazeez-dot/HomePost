@@ -14,7 +14,7 @@ function layout(title, bodyHtml) {
   return `<!doctype html><html><body style="margin:0;background:#f6f7fa;font-family:Arial,Helvetica,sans-serif;color:#17233a">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#0f1f3d;padding:18px 24px;border-bottom:3px solid #c9a227;font-family:Georgia,serif;font-size:22px;color:#fff">Home<span style="color:#c9a227">Post</span></td></tr>
+<tr><td style="background:#0f1f3d;padding:18px 24px;border-bottom:3px solid #c9a227;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:-0.5px;color:#fff">homepost<span style="color:#c9a227">.</span></td></tr>
 <tr><td style="padding:24px;line-height:1.55"><h2 style="margin:0 0 12px;font-family:Georgia,serif">${esc(title)}</h2>${bodyHtml}</td></tr>
 <tr><td style="padding:16px 24px;background:#f0f2f7;color:#5f6b7e;font-size:12px">You are receiving this because of activity on your HomePost account. Manage your account at <a href="${BASE_URL}/dashboard" style="color:#5f6b7e">${BASE_URL}</a>.</td></tr>
 </table></td></tr></table></body></html>`;
