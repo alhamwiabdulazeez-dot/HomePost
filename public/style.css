@@ -22,6 +22,8 @@ main.wrap { padding-top: 24px; padding-bottom: 60px; min-height: 70vh; outline: 
 .topbar { background: var(--header); position: sticky; top: 0; z-index: 10; border-bottom: 2px solid var(--gold); }
 .bar { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 12px; }
 .logo { font-size: 1.7rem; font-weight: 700; text-decoration: none; color: #fff !important; display: flex; align-items: center; gap: 8px; letter-spacing: -.02em; font-family: 'Segoe UI', system-ui, Helvetica, Arial, sans-serif; }
+.logo:focus { outline: none; }
+.logo:focus-visible, .topbar a:focus-visible, .topbar button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 8px; }
 .logo-pin { width: 34px; height: 34px; flex: none; }
 .logo-pin .cut { fill: var(--header); }
 .logo b { color: var(--gold); }
