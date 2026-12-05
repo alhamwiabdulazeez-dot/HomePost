@@ -243,6 +243,8 @@ const route = (method, pattern, handler) => {
 route('GET', '/api/config', () => ({
   fee_pence: LISTING_FEE_PENCE, days: LISTING_DAYS, feature_fee_pence: FEATURE_FEE_PENCE, feature_days: FEATURE_DAYS,
   property_types: PROPERTY_TYPES, payment_mode: STRIPE_KEY ? 'stripe' : paymentProvider.name,
+  // Map tiles: set MAP_TILE_URL (e.g. a Geoapify/MapTiler tile address with your key) and MAP_ATTRIBUTION for production; falls back to OpenStreetMap.
+  map_tiles: process.env.MAP_TILE_URL || '', map_attribution: process.env.MAP_ATTRIBUTION || '',
 }));
 
 route('POST', '/api/signup', (req, res, p, body) => {

@@ -212,6 +212,10 @@ function loadLeaflet() {
   });
   return leafletPromise;
 }
+// Map tiles come from the server setting MAP_TILE_URL (production provider); OpenStreetMap is the fallback.
+const tileLayer = () => (config.map_tiles
+  ? L.tileLayer(config.map_tiles, { maxZoom: 18, attribution: config.map_attribution || '© OpenStreetMap contributors' })
+  : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }));
 // Small map on a listing page. The box must be in the page before Leaflet measures it, so wait a tick.
 async function drawSingleMap(box, l) {
   try {
@@ -219,7 +223,7 @@ async function drawSingleMap(box, l) {
     await new Promise((r) => setTimeout(r, 0));
     if (!box.isConnected) return; // user navigated away
     const map = L.map(box, { scrollWheelZoom: false }).setView([l.lat, l.lng], 15);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
+    tileLayer().addTo(map);
     L.marker([l.lat, l.lng], { icon: L.divIcon({ html: h('div', { class: 'pin' + (l.featured ? ' feat' : '') }, '⌂ ' + l.postcode), className: 'pin-wrap', iconSize: null }) }).addTo(map);
   } catch { box.replaceChildren(h('p', { class: 'empty' }, 'Map unavailable right now.')); }
 }
@@ -230,7 +234,7 @@ async function drawMap(box, listings, center, radius) {
     box.replaceChildren();
     if (!listings.length && !center) { box.append(h('p', { class: 'empty' }, 'No mapped properties match your search yet.')); return; }
     const map = L.map(box, { scrollWheelZoom: false }).setView([54.0, -2.5], 6);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap contributors' }).addTo(map);
+    tileLayer().addTo(map);
     const pts = [];
     for (const l of listings) {
       const label = l.price >= 1000000 ? '£' + (l.price / 1e6).toFixed(1).replace(/\.0$/, '') + 'm' : l.price >= 10000 ? '£' + Math.round(l.price / 1000) + 'k' : '£' + l.price.toLocaleString('en-GB');
