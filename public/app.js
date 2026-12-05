@@ -152,17 +152,17 @@ async function pageHome() {
   const featured = h('div', { class: 'grid' });
   const star = h('div');
   show(
-    h('section', { class: 'hero' }, h('h1', {}, 'Find your ', h('em', {}, 'next home')), h('p', {}, 'Browse homes for sale and to rent across the UK — free for buyers and renters.'), tabs, form,
+    h('section', { class: 'hero' }, h('h1', {}, 'Find your ', h('em', {}, 'next home')), h('p', {}, 'Browse homes for sale and to rent across the UK, free for buyers and renters.'), tabs, form,
       h('div', { class: 'stats' }, h('div', {}, h('b', {}, 'Free'), 'for buyers & renters'), h('div', {}, h('b', {}, 'Direct'), 'message the seller'), h('div', {}, h('b', {}, fee()), `per listing / ${config.days} days`))),
     star, h('h2', {}, 'Latest properties'), featured,
     howItWorks(),
     sellBenefits(),
-    h('div', { class: 'sellcta' }, h('div', {}, h('h3', {}, 'Selling or letting a property?'), h('p', {}, `List it on HomePost for ${fee()} per listing, per ${config.days} days. Reach buyers directly — no agent fees.`)),
+    h('div', { class: 'sellcta' }, h('div', {}, h('h3', {}, 'Selling or letting a property?'), h('p', {}, `List it on HomePost for ${fee()} per listing, per ${config.days} days. Reach buyers directly and pay no agent fees.`)),
       h('a', { class: 'btn', href: '/sell' }, 'Post a property')));
   try {
     api('GET', '/api/listings?featured=1').then((f) => { if (f.listings.length) star.replaceChildren(h('h2', {}, '★ Featured properties'), h('div', { class: 'grid' }, f.listings.slice(0, 4).map(listingCard))); }).catch(() => {});
     const d = await api('GET', '/api/listings?sort=newest');
-    featured.replaceChildren(...(d.listings.length ? d.listings.slice(0, 8).map(listingCard) : [h('p', { class: 'empty' }, 'No properties yet — be the first to post one!')]));
+    featured.replaceChildren(...(d.listings.length ? d.listings.slice(0, 8).map(listingCard) : [h('p', { class: 'empty' }, 'No properties yet. Be the first to post one!')]));
   } catch (e) { featured.replaceChildren(errBox(e.message)); }
 }
 
@@ -358,7 +358,7 @@ function pageAuth(mode) {
 }
 
 function pageSell() {
-  show(h('section', { class: 'hero' }, h('h1', {}, 'Sell or let your property'), h('p', {}, `Reach thousands of buyers and renters. ${fee()} per listing for every ${config.days} days — you stay in control and can renew or remove any time.`),
+  show(h('section', { class: 'hero' }, h('h1', {}, 'Sell or let your property'), h('p', {}, `Reach buyers and renters directly. ${fee()} per listing for every ${config.days} days, and you stay in control and can renew or remove any time.`),
       h('a', { class: 'btn gold', href: me ? '/listing-form' : '/signup' }, me ? 'Create a listing' : 'Sign up to get started')),
     h('div', { class: 'grid' },
       ...[['1. Create your free account', 'Sign up in under a minute.'], ['2. Add your property', 'Photos, price, description and location.'], [`3. Pay ${fee()} to go live`, `Your listing is visible to buyers for ${config.days} days. Renew to keep it up.`], ['4. Get enquiries', 'Messages from buyers land in your dashboard.']]
@@ -369,7 +369,7 @@ async function pageDashboard(q) {
   if (!me) return needLogin('/dashboard');
   const sid = q && q.get('session_id');
   if (sid) { // returned from Stripe Checkout: confirm with the server, then clean the URL
-    try { const r = await api('GET', '/api/stripe/confirm?session_id=' + encodeURIComponent(sid)); toast(r.paid ? 'Payment received — your listing is live!' : 'Payment not completed yet'); }
+    try { const r = await api('GET', '/api/stripe/confirm?session_id=' + encodeURIComponent(sid)); toast(r.paid ? 'Payment received and your listing is live!' : 'Payment not completed yet'); }
     catch (e) { toast(e.message); }
     history.replaceState(null, '', '/dashboard');
   }
@@ -452,7 +452,7 @@ async function pageListingForm(id) {
     const body = { images }; for (const [k, el] of Object.entries(f)) body[k] = el.value;
     try {
       if (ex) { await api('PUT', '/api/listings/' + ex.id, body); toast('Listing updated'); navigate('/dashboard'); }
-      else { const r = await api('POST', '/api/listings', body); toast('Saved — now pay to go live'); navigate('/pay/' + r.id); }
+      else { const r = await api('POST', '/api/listings', body); toast('Saved, now pay to go live'); navigate('/pay/' + r.id); }
     } catch (x) { err.replaceChildren(errBox(x.message)); }
   } },
     h('label', {}, 'Headline'), f.title, h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Listing type'), f.listing_type), h('div', {}, h('label', {}, 'Property type'), f.property_type)),
@@ -473,7 +473,7 @@ async function pagePay(id) {
     try {
       const r = await api('POST', `/api/listings/${id}/pay`, {});
       if (r.checkout_url) { location.href = r.checkout_url; return; } // Stripe-hosted checkout
-      toast('Payment successful — your listing is live!'); navigate('/listing/' + id);
+      toast('Payment successful and your listing is live!'); navigate('/listing/' + id);
     } catch (x) { err.replaceChildren(errBox(x.message)); btn.disabled = false; }
   } }, config.payment_mode === 'stripe' ? `Pay ${fee()} securely with Stripe` : `Pay ${fee()} (test mode)`);
   show(h('div', { class: 'authbox panel' }, h('h1', {}, 'Publish your listing'),
