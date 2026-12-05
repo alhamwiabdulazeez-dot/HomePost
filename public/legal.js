@@ -2,10 +2,10 @@
 // Legal pages. EDIT THE FIVE LINES BELOW before launch, then have a solicitor review the wording.
 const BIZ = {
   name: 'HomePost',                        // your company or trading name, e.g. 'HomePost Ltd'
-  address: '[Your registered address]',    // registered office / postal address
-  number: '[Company number, if a limited company]',
-  email: 'support@yourdomain.co.uk',       // contact email shown to users (use a real inbox)
-  updated: '4 December 2026',
+  address: 'United Kingdom',               // registered office / postal address
+  number: '',                              // company number, only if a limited company
+  email: 'hello@homepostuk.co.uk',         // contact email shown to users (replies reach your Gmail via REPLY_TO)
+  updated: '5 December 2026',
 };
 
 const LEGAL = {
