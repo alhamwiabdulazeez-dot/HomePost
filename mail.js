@@ -5,6 +5,7 @@ const { db } = require('./db');
 
 const API_KEY = process.env.RESEND_API_KEY || '';
 const MAIL_FROM = process.env.MAIL_FROM || 'HomePost <onboarding@resend.dev>';
+const REPLY_TO = process.env.REPLY_TO || ''; // where replies to notification emails go (a real inbox you read)
 const BASE_URL = (process.env.BASE_URL || `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, '');
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,7 +31,7 @@ async function sendMail({ to, subject, text, html, replyTo }) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, text, html, ...((replyTo || REPLY_TO) ? { reply_to: replyTo || REPLY_TO } : {}) }),
     });
     if (!r.ok) { console.error('[mail] provider error', r.status, (await r.text()).slice(0, 200)); return false; }
     return true;
