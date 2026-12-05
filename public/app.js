@@ -564,7 +564,8 @@ async function pageAdmin(q) {
           h('tbody', {}, listings.map((l) => h('tr', {}, h('td', {}, h('a', { href: listingPath(l) }, l.title), h('div', { class: 'meta' }, `${l.city} · ${gbp(l.price)}${l.open_reports ? ' · ⚑ ' + l.open_reports + ' open report(s)' : ''}`)),
             h('td', {}, l.seller_name, h('div', { class: 'meta' }, l.seller_email)),
             h('td', {}, h('span', { class: 'status ' + (l.status === 'moderated' ? 'expired' : l.status) }, l.status === 'moderated' ? 'Removed' : l.status), l.featured && h('div', { class: 'meta' }, '★ Featured')),
-            h('td', {}, l.status === 'moderated'
+            h('td', {}, (l.status === 'unpaid' || l.status === 'expired') && h('button', { class: 'btn gold small', style: 'margin-right:6px', onclick: act(async () => { if (!confirm(`Publish "${l.title}" for ${config.days} days at no charge?`)) throw new Error('Cancelled'); await api('POST', `/api/admin/listings/${l.id}/publish-free`, {}); }, 'Listing published free') }, 'Publish free'),
+              l.status === 'moderated'
               ? h('button', { class: 'btn secondary small', onclick: act(() => api('POST', `/api/admin/listings/${l.id}/restore`, {}), 'Listing restored') }, 'Restore')
               : h('button', { class: 'btn danger small', onclick: act(async () => { const reason = prompt('Reason to tell the seller (optional):'); if (reason === null) throw new Error('Cancelled'); await api('POST', `/api/admin/listings/${l.id}/remove`, { reason }); }, 'Listing removed') }, 'Remove'))))))) : h('p', { class: 'empty' }, 'No listings found.'));
     } else if (tab === 'users') {

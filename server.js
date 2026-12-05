@@ -604,6 +604,19 @@ route('POST', '/api/admin/listings/:id/remove', (req, res, p, body) => {
   removeListing(admin, l, str(body.reason, 300, 'Reason', { required: false }));
   return { ok: true };
 });
+// Admin-only: publish an unpaid or expired listing for one listing period at no charge (e.g. founding listings).
+route('POST', '/api/admin/listings/:id/publish-free', (req, res, p) => {
+  const admin = requireAdmin(req);
+  const l = db.prepare('SELECT * FROM listings WHERE id = ? AND removed = 0').get(Number(p.id));
+  if (!l) throw new HttpError(404, 'Listing not found');
+  if (l.paid_until > now()) throw new HttpError(400, 'This listing is already live');
+  const until = now() + LISTING_DAYS * DAY;
+  db.prepare('UPDATE listings SET paid_until = ?, published_at = CASE WHEN published_at = 0 THEN ? ELSE published_at END WHERE id = ?').run(until, now(), l.id);
+  db.prepare('INSERT INTO payments (listing_id, user_id, amount_pence, provider, reference, kind, created_at) VALUES (?,?,?,?,?,?,?)')
+    .run(l.id, l.user_id, 0, 'admin-free', 'free_' + crypto.randomBytes(6).toString('hex'), 'listing', now());
+  audit(admin, 'publish_free', `listing #${l.id} "${l.title}"`);
+  return { ok: true, until };
+});
 route('POST', '/api/admin/listings/:id/restore', (req, res, p) => {
   const admin = requireAdmin(req);
   const l = db.prepare('SELECT * FROM listings WHERE id = ? AND removed = 2').get(Number(p.id));
