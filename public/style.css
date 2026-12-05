@@ -179,6 +179,14 @@ a.stat:hover { transform: translateY(-2px); }
 .legal h2 { margin-top: 28px; font-size: 1.15rem; }
 .footer a { color: inherit; text-decoration: underline; }
 
+.how { margin-top: 36px; }
+.how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 14px; }
+.how-col { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.how-col h3 { margin: 0 0 14px; font-size: 1.15rem; }
+.how-col ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.how-col li { display: flex; gap: 14px; align-items: flex-start; }
+.how-col li .bicon { flex: none; width: 34px; height: 34px; font-size: 1rem; }
+.how-col li p { margin: 2px 0 0; color: var(--muted); line-height: 1.5; font-size: .95rem; }
 .benefits { margin-top: 36px; }
 .benefit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 14px; }
 .benefit { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }

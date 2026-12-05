@@ -123,6 +123,22 @@ function sellBenefits() {
     h('div', { class: 'benefit-grid' }, items.map(([icon, title, text]) => h('div', { class: 'benefit' }, h('span', { class: 'bicon', 'aria-hidden': 'true' }, icon), h('h3', {}, title), h('p', {}, text)))));
 }
 
+function howItWorks() {
+  const cols = [
+    ['Buying or renting', [
+      ['Search', 'Enter a town, city or postcode, or browse the map. Filter by price, bedrooms and distance.'],
+      ['Save what you like', 'Save properties and searches, and get email alerts when new matches appear.'],
+      ['Message the seller', 'Contact them directly through the listing. No fees for you, ever.']]],
+    ['Selling or letting', [
+      ['Create your listing', 'Add photos, a description, price and location.'],
+      ['Pay once to publish', `${fee()} for ${config.days} days, paid securely by card. No commission.`],
+      ['Get enquiries', 'Buyers and renters message you directly. You reply to them yourself.']]],
+  ];
+  return h('section', { class: 'how' }, h('h2', {}, 'How it works'),
+    h('div', { class: 'how-grid' }, cols.map(([title, steps]) => h('div', { class: 'how-col' }, h('h3', {}, title),
+      h('ol', {}, steps.map(([t, d], i) => h('li', {}, h('span', { class: 'bicon', 'aria-hidden': 'true' }, String(i + 1)), h('div', {}, h('b', {}, t), h('p', {}, d)))))))));
+}
+
 async function pageHome() {
   let type = 'sale';
   const loc = h('input', { type: 'text', placeholder: 'Town, city or postcode', 'aria-label': 'Location' });
@@ -139,6 +155,7 @@ async function pageHome() {
     h('section', { class: 'hero' }, h('h1', {}, 'Find your ', h('em', {}, 'next home')), h('p', {}, 'Browse homes for sale and to rent across the UK — free for buyers and renters.'), tabs, form,
       h('div', { class: 'stats' }, h('div', {}, h('b', {}, 'Free'), 'for buyers & renters'), h('div', {}, h('b', {}, 'Direct'), 'message the seller'), h('div', {}, h('b', {}, fee()), `per listing / ${config.days} days`))),
     star, h('h2', {}, 'Latest properties'), featured,
+    howItWorks(),
     sellBenefits(),
     h('div', { class: 'sellcta' }, h('div', {}, h('h3', {}, 'Selling or letting a property?'), h('p', {}, `List it on HomePost for ${fee()} per listing, per ${config.days} days. Reach buyers directly — no agent fees.`)),
       h('a', { class: 'btn', href: '/sell' }, 'Post a property')));
