@@ -110,6 +110,19 @@ function listingCard(l) {
 }
 
 // ---------- pages ----------
+// Home page: why sellers should list here (only claims the site really delivers).
+function sellBenefits() {
+  const ffee = '£' + ((config.feature_fee_pence || 1499) / 100).toFixed(2);
+  const items = [
+    ['£', 'No agent fees', `One flat ${fee()} per listing for ${config.days} days. No commission, no percentage of your sale price.`],
+    ['✉', 'Enquiries come straight to you', 'Buyers and renters message you directly. You get each enquiry by email and in your dashboard, and you reply to them yourself.'],
+    ['📍', 'Easy for people to find you', 'Your property shows in search, on the map and in “within X miles” searches, and buyers can ask for email alerts when new matches appear.'],
+    ['★', 'Stay in control', `Edit or remove your listing whenever you like, and renew only if you want to. Want more attention? An optional Featured boost (${ffee} for ${config.feature_days || 7} days) puts you at the top.`],
+  ];
+  return h('section', { class: 'benefits' }, h('h2', {}, 'Why sell or let on HomePost'),
+    h('div', { class: 'benefit-grid' }, items.map(([icon, title, text]) => h('div', { class: 'benefit' }, h('span', { class: 'bicon', 'aria-hidden': 'true' }, icon), h('h3', {}, title), h('p', {}, text)))));
+}
+
 async function pageHome() {
   let type = 'sale';
   const loc = h('input', { type: 'text', placeholder: 'Town, city or postcode', 'aria-label': 'Location' });
@@ -126,6 +139,7 @@ async function pageHome() {
     h('section', { class: 'hero' }, h('h1', {}, 'Find your ', h('em', {}, 'next home')), h('p', {}, 'Browse homes for sale and to rent across the UK — free for buyers and renters.'), tabs, form,
       h('div', { class: 'stats' }, h('div', {}, h('b', {}, 'Free'), 'for buyers & renters'), h('div', {}, h('b', {}, 'Direct'), 'message the seller'), h('div', {}, h('b', {}, fee()), `per listing / ${config.days} days`))),
     star, h('h2', {}, 'Latest properties'), featured,
+    sellBenefits(),
     h('div', { class: 'sellcta' }, h('div', {}, h('h3', {}, 'Selling or letting a property?'), h('p', {}, `List it on HomePost for ${fee()} per listing, per ${config.days} days. Reach buyers directly — no agent fees.`)),
       h('a', { class: 'btn', href: '/sell' }, 'Post a property')));
   try {
