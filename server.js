@@ -569,8 +569,20 @@ route('GET', '/api/admin/stats', (req) => {
     enquiries_30d: n('SELECT COUNT(*) c FROM enquiries WHERE created_at > ?', month),
     revenue_total_pence: n('SELECT COALESCE(SUM(amount_pence),0) c FROM payments'),
     revenue_30d_pence: n('SELECT COALESCE(SUM(amount_pence),0) c FROM payments WHERE created_at > ?', month),
+    traffic: trafficStats(),
   };
 });
+function trafficStats() {
+  const dayStr = (back) => new Date(Date.now() - back * DAY).toISOString().slice(0, 10);
+  const range = (back) => db.prepare('SELECT COUNT(*) v, COALESCE(SUM(views),0) p FROM visits WHERE day >= ?').get(dayStr(back));
+  const daily = db.prepare('SELECT day, COUNT(*) v, SUM(views) p FROM visits WHERE day >= ? GROUP BY day').all(dayStr(13));
+  const byDay = Object.fromEntries(daily.map((d) => [d.day, d]));
+  const t = range(0), w = range(6), m = range(29);
+  return {
+    today: { visitors: t.v, views: t.p }, week: { visitors: w.v, views: w.p }, month: { visitors: m.v, views: m.p },
+    days: Array.from({ length: 14 }, (_, i) => { const d = dayStr(13 - i); return { day: d, visitors: byDay[d] ? byDay[d].v : 0 }; }),
+  };
+}
 
 function adminListingRow(r) {
   const o = publicListing(r, { includeStatus: true });
@@ -826,9 +838,28 @@ function pageInfo(url) {
   return { ...info, status: 404, robots: 'noindex,nofollow', title: 'Page not found – HomePost', canonical: null, body: '<h1>Page not found</h1>' };
 }
 
+// ---------- visit counting (no cookies, no IP stored) ----------
+// A visitor is a one-way hash of IP + browser + a random salt that is kept only in memory and changes every day,
+// so nobody can be recognised across days or looked up later. Bots and logged-in admins are not counted.
+const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|node-fetch|headless|monitor|uptime|lighthouse|go-http/i;
+let visitSalt = { day: '', salt: '' };
+function recordVisit(req, url, info) {
+  try {
+    if (req.method !== 'GET' || info.status !== 200 || url.pathname.startsWith('/admin')) return;
+    const ua = String(req.headers['user-agent'] || '');
+    if (!ua || BOT_RE.test(ua)) return;
+    const u = currentUser(req); if (u && u.is_admin) return;
+    const day = new Date().toISOString().slice(0, 10);
+    if (visitSalt.day !== day) { visitSalt = { day, salt: crypto.randomBytes(16).toString('hex') }; db.prepare('DELETE FROM visits WHERE day < ?').run(new Date(Date.now() - 120 * DAY).toISOString().slice(0, 10)); }
+    const vid = crypto.createHash('sha256').update(visitSalt.salt + '|' + clientIp(req) + '|' + ua).digest('hex').slice(0, 24);
+    db.prepare('INSERT INTO visits (day, vid, views) VALUES (?,?,1) ON CONFLICT(day, vid) DO UPDATE SET views = views + 1').run(day, vid);
+  } catch (e) { console.error('[visits]', e.message); }
+}
+
 function servePage(req, res, url) {
   const info = pageInfo(url);
   if (info.redirect && decodeURIComponent(url.pathname) !== info.redirect) { res.writeHead(301, { Location: info.redirect }); return res.end(); }
+  recordVisit(req, url, info);
   let html;
   try { html = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8'); } catch { throw new HttpError(500, 'Page unavailable'); }
   const og = (k, v) => `<meta property="${k}" content="${esc(v)}">`;

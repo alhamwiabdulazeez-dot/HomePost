@@ -522,6 +522,18 @@ async function openReport(l) {
 
 // ---------- admin ----------
 const pence = (n) => '£' + (n / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Admin overview: site visits (counted without cookies or stored IP addresses; bots and admins excluded).
+function trafficBox(t) {
+  const max = Math.max(1, ...t.days.map((d) => d.visitors));
+  const card = (label, x) => h('div', { class: 'card stat' }, h('div', { class: 'price' }, String(x.visitors)), h('div', { class: 'meta' }, label), h('div', { class: 'meta' }, `${x.views} page load${x.views === 1 ? '' : 's'}`));
+  return h('section', { class: 'traffic' }, h('h2', {}, 'Site visits'),
+    h('div', { class: 'grid' }, card('Visitors today', t.today), card('Visitors, last 7 days', t.week), card('Visitors, last 30 days', t.month)),
+    h('div', { class: 'panel' }, h('div', { class: 'meta' }, 'Visitors per day, last 14 days'),
+      h('div', { class: 'tbars' }, t.days.map((d) => h('div', { class: 'tbar', title: `${d.day}: ${d.visitors}` },
+        h('span', { class: 'tnum' }, d.visitors ? String(d.visitors) : ''), h('i', { style: `height:${Math.max(3, Math.round(d.visitors / max * 100))}%` }), h('span', { class: 'tday' }, d.day.slice(8)))))),
+    h('p', { class: 'meta' }, 'Each person is counted once per day. The 7 and 30 day figures add up each day’s visitors, so someone who comes back on several days is counted each day. Page loads are full page loads, not clicks within the site. Bots and your own admin visits are not counted, and no cookies or IP addresses are stored.'));
+}
+
 async function pageAdmin(q) {
   if (!me) return needLogin('/admin');
   if (!me.is_admin) return show(errBox('Admins only.'));
@@ -538,7 +550,8 @@ async function pageAdmin(q) {
       const stat = (label, value, href) => h('a', { class: 'card stat', href: href || null }, h('div', { class: 'price' }, value), h('div', { class: 'meta' }, label));
       body.replaceChildren(h('div', { class: 'grid' },
         stat('Open reports', s.open_reports, '/admin?tab=reports'), stat('Live listings', s.live_listings, '/admin?tab=listings'), stat('Users', s.users, '/admin?tab=users'),
-        stat('Suspended users', s.suspended_users), stat('Enquiries (30 days)', s.enquiries_30d), stat('Revenue (30 days)', pence(s.revenue_30d_pence)), stat('Revenue (all time)', pence(s.revenue_total_pence))));
+        stat('Suspended users', s.suspended_users), stat('Enquiries (30 days)', s.enquiries_30d), stat('Revenue (30 days)', pence(s.revenue_30d_pence)), stat('Revenue (all time)', pence(s.revenue_total_pence))),
+        trafficBox(s.traffic));
     } else if (tab === 'reports') {
       const status = q.get('status') === 'resolved' ? 'resolved' : 'open';
       const { reports } = await api('GET', '/api/admin/reports?status=' + status);

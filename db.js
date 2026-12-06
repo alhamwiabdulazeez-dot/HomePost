@@ -106,6 +106,13 @@ CREATE TABLE IF NOT EXISTS audit_log (
   note TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL
 );
+-- Privacy-friendly visit counts: no cookies, no IP addresses. vid is a one-way hash that changes every day.
+CREATE TABLE IF NOT EXISTS visits (
+  day TEXT NOT NULL,
+  vid TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (day, vid)
+);
 `);
 
 // Lightweight migrations for databases created before these columns existed.
