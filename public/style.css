@@ -151,6 +151,7 @@ th { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-sp
 #toast.show { opacity: 1; transform: translateX(-50%); }
 .footer a { color: var(--gold) !important; text-decoration: none; }
 .footer a:hover { text-decoration: underline; }
+.badge.test { top: 44px; background: #b42318; color: #fff; }
 .badge.feat { left: auto; right: 12px; background: var(--gold); color: var(--navy); }
 .btn.gold.small { padding: 7px 13px; }
 .legal { max-width: 780px; margin: 0 auto; }

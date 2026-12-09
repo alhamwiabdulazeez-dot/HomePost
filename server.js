@@ -120,7 +120,7 @@ function publicListing(l, { includeStatus = false } = {}) {
     price: l.price, property_type: l.property_type, bedrooms: l.bedrooms, bathrooms: l.bathrooms,
     address: l.address, city: l.city, postcode: l.postcode, images: JSON.parse(l.images),
     created_at: l.created_at, seller_name: l.seller_name,
-    featured: l.featured_until > now(), lat: l.lat, lng: l.lng,
+    featured: l.featured_until > now(), lat: l.lat, lng: l.lng, is_test: !!l.is_test,
   };
   if (includeStatus) {
     out.paid_until = l.paid_until;
@@ -483,6 +483,7 @@ route('POST', '/api/listings/:id/enquiries', (req, res, p, body) => {
   const l = db.prepare('SELECT * FROM listings WHERE id = ?').get(Number(p.id));
   if (!l || !isLive(l)) throw new HttpError(404, 'Listing not found');
   if (l.user_id === u.id) throw new HttpError(400, "You can't enquire on your own listing");
+  if (l.is_test) throw new HttpError(400, 'This is a test listing, not a real property, so messages are turned off.');
   const message = str(body.message, 2000, 'Message');
   const phone = str(body.phone, 30, 'Phone', { required: false });
   db.prepare('INSERT INTO enquiries (listing_id, from_user_id, message, phone, created_at) VALUES (?,?,?,?,?)').run(l.id, u.id, message, phone, now());
@@ -564,6 +565,7 @@ route('GET', '/api/admin/stats', (req) => {
     users: n('SELECT COUNT(*) c FROM users'),
     suspended_users: n('SELECT COUNT(*) c FROM users WHERE suspended = 1'),
     live_listings: n('SELECT COUNT(*) c FROM listings WHERE removed = 0 AND paid_until > ?', now()),
+    test_listings: n('SELECT COUNT(*) c FROM listings WHERE is_test = 1'),
     all_listings: n('SELECT COUNT(*) c FROM listings WHERE removed IN (0, 2)'),
     open_reports: n("SELECT COUNT(*) c FROM reports WHERE status = 'open'"),
     enquiries_30d: n('SELECT COUNT(*) c FROM enquiries WHERE created_at > ?', month),
@@ -583,6 +585,40 @@ function trafficStats() {
     days: Array.from({ length: 14 }, (_, i) => { const d = dayStr(13 - i); return { day: d, visitors: byDay[d] ? byDay[d].v : 0 }; }),
   };
 }
+
+// Admin-only: clearly labelled test listings so the site can be demonstrated. They cannot receive enquiries,
+// are kept out of Google, the sitemap and email alerts, expire after one listing period, and can all be deleted at once.
+const TEST_LISTINGS = [
+  ['sale', 185000, 'Terraced', 3, 1, 'Hull', 'HU1', 53.7457, -0.3367],
+  ['rent', 750, 'Flat', 2, 1, 'Leeds', 'LS1', 53.8008, -1.5491],
+  ['sale', 265000, 'Semi-detached', 3, 2, 'Manchester', 'M1', 53.4808, -2.2426],
+  ['rent', 1850, 'Flat', 1, 1, 'London', 'E1', 51.5154, -0.0721],
+  ['sale', 320000, 'Detached', 4, 2, 'Birmingham', 'B1', 52.4862, -1.8904],
+  ['rent', 1200, 'Terraced', 2, 1, 'Bristol', 'BS1', 51.4545, -2.5879],
+  ['sale', 295000, 'Cottage', 2, 1, 'York', 'YO1', 53.9600, -1.0873],
+  ['rent', 850, 'Semi-detached', 3, 1, 'Sheffield', 'S1', 53.3811, -1.4701],
+  ['sale', 210000, 'Bungalow', 2, 1, 'Nottingham', 'NG1', 52.9548, -1.1581],
+  ['rent', 950, 'Flat', 2, 2, 'Liverpool', 'L1', 53.4084, -2.9916],
+];
+route('POST', '/api/admin/test-listings', (req) => {
+  const admin = requireAdmin(req);
+  const t = now(); const until = t + LISTING_DAYS * DAY;
+  const ins = db.prepare(`INSERT INTO listings (user_id,title,description,listing_type,price,property_type,bedrooms,bathrooms,address,city,postcode,images,paid_until,created_at,published_at,lat,lng,is_test)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,'[]',?,?,?,?,?,1)`);
+  TEST_LISTINGS.forEach(([type, price, ptype, beds, baths, city, pc, lat, lng], i) => {
+    const title = `TEST LISTING – ${beds} bed ${ptype.toLowerCase()} ${type === 'sale' ? 'for sale' : 'to rent'}`;
+    const desc = 'This is a test listing, used to show how HomePost works. It is not a real property and is not for sale or rent. Messages are turned off for this listing.';
+    ins.run(admin.id, title, desc, type, price, ptype, beds, baths, 'Test listing – not a real address', city, pc, until, t + i, t + i, lat, lng);
+  });
+  audit(admin, 'add_test_listings', `${TEST_LISTINGS.length} test listings`);
+  return { ok: true, added: TEST_LISTINGS.length };
+});
+route('DELETE', '/api/admin/test-listings', (req) => {
+  const admin = requireAdmin(req);
+  const r = db.prepare('DELETE FROM listings WHERE is_test = 1').run();
+  audit(admin, 'delete_test_listings', `${r.changes} test listings`);
+  return { ok: true, deleted: r.changes };
+});
 
 function adminListingRow(r) {
   const o = publicListing(r, { includeStatus: true });
@@ -708,7 +744,7 @@ async function runAlerts() {
     const center = radius && params.location ? await geo.geocodePlace(params.location) : null;
     const { where, args } = buildSearch((k) => (center && k === 'location' ? null : params[k] || null));
     let rows = db.prepare(
-      `SELECT l.* FROM listings l WHERE ${where.join(' AND ')} AND l.published_at > ? AND l.user_id != ? ORDER BY l.published_at DESC LIMIT 100`
+      `SELECT l.* FROM listings l WHERE ${where.join(' AND ')} AND l.published_at > ? AND l.user_id != ? AND l.is_test = 0 ORDER BY l.published_at DESC LIMIT 100`
     ).all(...args, s.last_checked, s.user_id);
     if (center) rows = rows.filter((l) => l.lat != null && geo.miles(center.lat, center.lng, l.lat, l.lng) <= radius);
     rows = rows.slice(0, 10);
@@ -719,7 +755,7 @@ async function runAlerts() {
 function runReminders() {
   const soon = db.prepare(
     `SELECT l.*, u.name seller_name, u.email seller_email FROM listings l JOIN users u ON u.id = l.user_id
-     WHERE l.removed = 0 AND l.paid_until > ? AND l.paid_until < ? AND l.reminded_for != l.paid_until`
+     WHERE l.removed = 0 AND l.is_test = 0 AND l.paid_until > ? AND l.paid_until < ? AND l.reminded_for != l.paid_until`
   ).all(now(), now() + 3 * DAY);
   for (const l of soon) {
     db.prepare('UPDATE listings SET reminded_for = paid_until WHERE id = ?').run(l.id);
@@ -821,6 +857,7 @@ function pageInfo(url) {
       contentLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: pl.address, addressLocality: pl.city, postalCode: pl.postcode, addressCountry: 'GB' },
         ...(pl.lat != null ? { geo: { '@type': 'GeoCoordinates', latitude: pl.lat, longitude: pl.lng } } : {}) },
     };
+    if (pl.is_test) { info.robots = 'noindex,nofollow'; info.ld = null; } // test listings stay out of search engines
     info.body = `<article><h1>${esc(pl.title)}</h1><p><strong>${esc(price)}</strong> · ${esc(pl.bedrooms)} bed · ${esc(pl.bathrooms)} bath · ${esc(pl.property_type)} ${esc(kind)}</p>`
       + `<p>${esc(pl.address)}, ${esc(pl.city)}, ${esc(pl.postcode)}</p><p>${esc(pl.description)}</p></article>`;
     return info;
@@ -879,7 +916,7 @@ function servePage(req, res, url) {
 }
 
 function sitemapXml() {
-  const rows = db.prepare('SELECT id, title, created_at FROM listings WHERE removed = 0 AND paid_until > ? ORDER BY id DESC LIMIT 45000').all(now());
+  const rows = db.prepare('SELECT id, title, created_at FROM listings WHERE removed = 0 AND is_test = 0 AND paid_until > ? ORDER BY id DESC LIMIT 45000').all(now());
   const u = (loc, mod) => `<url><loc>${esc(loc)}</loc>${mod ? `<lastmod>${new Date(mod).toISOString().slice(0, 10)}</lastmod>` : ''}</url>`;
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + [u(BASE_URL + '/'), u(BASE_URL + '/search'), u(BASE_URL + '/sell'), u(BASE_URL + '/terms'), u(BASE_URL + '/privacy'), u(BASE_URL + '/cookies'), ...rows.map((l) => u(BASE_URL + listingPathOf(l), l.created_at))].join('\n') + '\n</urlset>\n';

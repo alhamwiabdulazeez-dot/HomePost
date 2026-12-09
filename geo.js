@@ -40,7 +40,14 @@ async function geocodePlace(text) {
   else {
     const j = await getJson('https://api.postcodes.io/places?limit=10&q=' + encodeURIComponent(t));
     const list = (j && Array.isArray(j.result)) ? j.result : [];
-    const best = list.find((p) => BIG_PLACE.includes(p.local_type) && String(p.name_1).toLowerCase() === key) || list.find((p) => BIG_PLACE.includes(p.local_type)) || list[0];
+    // Exact name first; otherwise the biggest kind of place (so "Hull" finds the city, not the village of Hull Bridge).
+    const rank = (p) => { const i = BIG_PLACE.indexOf(p.local_type); return i < 0 ? 99 : i; };
+    const exact = list.filter((p) => String(p.name_1).toLowerCase() === key && rank(p) < 99);
+    // A city or town whose name starts with the search ("Newcastle" -> "Newcastle upon Tyne") beats an exact-named village.
+    const prefixed = list.filter((p) => rank(p) <= 1 && String(p.name_1).toLowerCase().startsWith(key + ' ')).sort((a, b) => rank(a) - rank(b))[0];
+    let best = exact.sort((a, b) => rank(a) - rank(b))[0];
+    if (prefixed && (!best || rank(prefixed) < rank(best))) best = prefixed;
+    best = best || list.filter((p) => rank(p) < 99).sort((a, b) => rank(a) - rank(b))[0] || list[0];
     hit = point(best);
   }
   if (hit) { if (placeCache.size > 500) placeCache.clear(); placeCache.set(key, hit); }

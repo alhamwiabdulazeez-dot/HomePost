@@ -101,6 +101,7 @@ function listingCard(l) {
   }
   thumb.append(h('span', { class: 'badge ' + l.listing_type }, l.listing_type === 'sale' ? 'For sale' : 'To rent'),
     ...(l.featured ? [h('span', { class: 'badge feat' }, '★ Featured')] : []),
+    ...(l.is_test ? [h('span', { class: 'badge test' }, 'Test listing')] : []),
     h('div', { class: 'tag-price' }, priceText(l)));
   return h('a', { class: 'card', href: listingPath(l) }, thumb,
     h('div', { class: 'body' },
@@ -303,7 +304,9 @@ async function pageListing(id) {
   } }, fav ? '♥ Saved' : '♡ Save');
 
   let side;
-  if (d.is_owner) {
+  if (l.is_test) {
+    side = h('div', { class: 'panel sticky' }, h('h3', { style: 'margin-top:0' }, 'Test listing'), h('p', {}, 'This is a test listing, used to show how HomePost works. It is not a real property, so messages are turned off.'), h('a', { class: 'btn', href: '/search' }, 'Browse properties'));
+  } else if (d.is_owner) {
     side = h('div', { class: 'panel sticky' }, h('h3', { style: 'margin-top:0' }, 'This is your listing'), h('p', {}, `Status: ${l.status}`), h('a', { class: 'btn', href: '/dashboard' }, 'Manage in dashboard'));
   } else if (!me) {
     side = h('div', { class: 'panel sticky' }, h('h3', { style: 'margin-top:0' }, 'Contact the seller'), h('p', { class: 'meta' }, 'Log in or create a free account to message the seller.'),
@@ -322,6 +325,7 @@ async function pageListing(id) {
   const locMap = h('div', { class: 'mapbox', style: 'height:320px' });
   if (l.lat != null) drawSingleMap(locMap, l);
   show(h('p', {}, h('a', { href: '/search' }, '← Back to search')),
+    ...(l.is_test ? [h('div', { class: 'warn' }, 'TEST LISTING: this is not a real property and is not for sale or rent.')] : []),
     h('div', { class: 'detail' },
       h('div', {}, h('div', { class: 'gallery' }, main, thumbs),
         h('div', { class: 'price', style: 'font-size:1.8rem;margin-top:16px' }, priceText(l)),
@@ -551,6 +555,11 @@ async function pageAdmin(q) {
       body.replaceChildren(h('div', { class: 'grid' },
         stat('Open reports', s.open_reports, '/admin?tab=reports'), stat('Live listings', s.live_listings, '/admin?tab=listings'), stat('Users', s.users, '/admin?tab=users'),
         stat('Suspended users', s.suspended_users), stat('Enquiries (30 days)', s.enquiries_30d), stat('Revenue (30 days)', pence(s.revenue_30d_pence)), stat('Revenue (all time)', pence(s.revenue_total_pence))),
+        h('div', { class: 'panel', style: 'margin-top:20px' }, h('h3', { style: 'margin-top:0' }, `Test listings: ${s.test_listings}`),
+          h('p', { class: 'meta' }, 'Clearly labelled sample listings for showing how the site works. They have no messages, are hidden from Google and alerts, and expire after 30 days.'),
+          h('div', { class: 'row' },
+            h('button', { class: 'btn secondary', type: 'button', onclick: act(() => api('POST', '/api/admin/test-listings', {}), 'Added 10 test listings') }, 'Add 10 test listings'),
+            s.test_listings > 0 && h('button', { class: 'btn danger', type: 'button', onclick: act(async () => { if (!confirm('Delete all test listings? This cannot be undone.')) throw new Error('Cancelled'); await api('DELETE', '/api/admin/test-listings'); }, 'Test listings deleted') }, 'Delete all test listings'))),
         trafficBox(s.traffic));
     } else if (tab === 'reports') {
       const status = q.get('status') === 'resolved' ? 'resolved' : 'open';
