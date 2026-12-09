@@ -113,7 +113,7 @@ function listingCard(l) {
 // ---------- pages ----------
 // Home page: why sellers should list here (only claims the site really delivers).
 function sellBenefits() {
-  const ffee = '£' + ((config.feature_fee_pence || 1499) / 100).toFixed(2);
+  const ffee = '£' + ((config.feature_fee_pence || 599) / 100).toFixed(2);
   const items = [
     ['£', 'No agent fees', `One flat ${fee()} per listing for ${config.days} days. No commission, no percentage of your sale price.`],
     ['✉', 'Enquiries come straight to you', 'Buyers and renters message you directly. You get each enquiry by email and in your dashboard, and you reply to them yourself.'],
