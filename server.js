@@ -24,7 +24,8 @@ const MIME = {
   '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
 };
-const PROPERTY_TYPES = ['Detached', 'Semi-detached', 'Terraced', 'Flat', 'Bungalow', 'Cottage', 'Land', 'Other'];
+const PROPERTY_TYPES = ['Detached', 'Semi-detached', 'Terraced', 'Flat', 'Room / house share', 'Bungalow', 'Cottage', 'Land', 'Other'];
+const ROOM_TYPE = 'Room / house share';
 
 // ---------- helpers ----------
 class HttpError extends Error {
@@ -852,7 +853,7 @@ function pageInfo(url) {
     info.redirect = listingPathOf(pl);
     info.canonical = BASE_URL + info.redirect;
     info.title = `${pl.title} – ${price} | HomePost`;
-    info.desc = `${pl.bedrooms} bed ${pl.property_type.toLowerCase()} ${kind} in ${pl.city}, ${pl.postcode}, ${price}. ${pl.description.replace(/\s+/g, ' ').slice(0, 110)}`.slice(0, 200);
+    info.desc = `${pl.property_type === ROOM_TYPE ? 'Room in a house share' : pl.bedrooms + ' bed ' + pl.property_type.toLowerCase()} ${kind} in ${pl.city}, ${pl.postcode}, ${price}. ${pl.description.replace(/\s+/g, ' ').slice(0, 110)}`.slice(0, 200);
     info.image = pl.images[0] ? absUrl(pl.images[0]) : null;
     info.type = 'article';
     info.ld = {

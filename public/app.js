@@ -439,6 +439,10 @@ async function pageListingForm(id) {
     postcode: h('input', { required: true, maxlength: 10, value: v('postcode') }),
     description: h('textarea', { required: true, maxlength: 5000, value: v('description') }),
   };
+  // Tips for people letting a single room in a shared house
+  const roomHint = h('div', { class: 'notice', style: 'margin-top:10px' }, 'Letting a room? Choose "To rent", enter the monthly rent for that room, set bedrooms to 1, and say in the description what is shared (kitchen, bathroom, living room) and whether bills are included.');
+  const syncRoom = () => { roomHint.hidden = f.property_type.value !== 'Room / house share'; if (!roomHint.hidden && !ex) f.listing_type.value = 'rent'; };
+  f.property_type.addEventListener('change', syncRoom); syncRoom();
   const photos = h('div', { class: 'photos' });
   const drawPhotos = () => photos.replaceChildren(...images.map((src, i) => h('div', { class: 'ph' }, h('img', { src, alt: '' }), h('button', { type: 'button', 'aria-label': 'Remove photo', onclick: () => { images.splice(i, 1); drawPhotos(); } }, '×'))));
   drawPhotos();
@@ -459,7 +463,7 @@ async function pageListingForm(id) {
       else { const r = await api('POST', '/api/listings', body); toast('Saved, now pay to go live'); navigate('/pay/' + r.id); }
     } catch (x) { err.replaceChildren(errBox(x.message)); }
   } },
-    h('label', {}, 'Headline'), f.title, h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Listing type'), f.listing_type), h('div', {}, h('label', {}, 'Property type'), f.property_type)),
+    h('label', {}, 'Headline'), f.title, h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Listing type'), f.listing_type), h('div', {}, h('label', {}, 'Property type'), f.property_type)), roomHint,
     h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Price (£)'), f.price), h('div', {}, h('label', {}, 'Bedrooms'), f.bedrooms), h('div', {}, h('label', {}, 'Bathrooms'), f.bathrooms)),
     h('label', {}, 'Street address'), f.address, h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Town / city'), f.city), h('div', {}, h('label', {}, 'Postcode'), f.postcode)),
     h('label', {}, 'Description'), f.description, h('label', {}, 'Photos (up to 6, JPEG/PNG/WebP, 3 MB each)'), file, photos, err,
