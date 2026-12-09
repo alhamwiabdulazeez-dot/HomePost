@@ -539,7 +539,20 @@ function trafficBox(t) {
     h('div', { class: 'panel' }, h('div', { class: 'meta' }, 'Visitors per day, last 14 days'),
       h('div', { class: 'tbars' }, t.days.map((d) => h('div', { class: 'tbar', title: `${d.day}: ${d.visitors}` },
         h('span', { class: 'tnum' }, d.visitors ? String(d.visitors) : ''), h('i', { style: `height:${Math.max(3, Math.round(d.visitors / max * 100))}%` }), h('span', { class: 'tday' }, d.day.slice(8)))))),
+    sourcesBox(t.sources || []),
     h('p', { class: 'meta' }, 'Each person is counted once per day. The 7 and 30 day figures add up each day’s visitors, so someone who comes back on several days is counted each day. Page loads are full page loads, not clicks within the site. Bots and your own admin visits are not counted, and no cookies or IP addresses are stored.'));
+}
+
+const SOURCE_NAMES = { direct: 'Direct (typed in, bookmarks, some apps)', untracked: 'Before source tracking started', facebook: 'Facebook', facebook_ad: 'Facebook ad', instagram: 'Instagram', tiktok: 'TikTok', x: 'X (Twitter)', linkedin: 'LinkedIn', reddit: 'Reddit', whatsapp: 'WhatsApp', youtube: 'YouTube', pinterest: 'Pinterest', nextdoor: 'Nextdoor', email: 'Email', google: 'Google', google_ad: 'Google ad', bing: 'Bing', duckduckgo: 'DuckDuckGo', yahoo: 'Yahoo', ecosia: 'Ecosia' };
+const sourceName = (s) => SOURCE_NAMES[s] || (s.includes('.') ? s : s.replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase()));
+// Where visitors came from, last 7 and 30 days.
+function sourcesBox(rows) {
+  const max = Math.max(1, ...rows.map((r) => r.month));
+  return h('div', { class: 'panel' }, h('div', { class: 'meta' }, 'Where visitors came from'),
+    rows.length ? h('table', { class: 'srcs' }, h('tr', {}, h('th', {}, 'Source'), h('th', {}, '7 days'), h('th', {}, '30 days')),
+      rows.map((r) => h('tr', {}, h('td', {}, h('div', {}, sourceName(r.s)), h('i', { style: `width:${Math.max(2, Math.round(r.month / max * 100))}%` })), h('td', {}, String(r.week)), h('td', {}, String(r.month)))))
+      : h('p', { class: 'empty' }, 'No visits yet.'),
+    h('p', { class: 'meta' }, 'Tip: to track a particular advert or post, add a tag to the link, for example homepostuk.co.uk/?utm_source=facebook_ad. It will show here as its own line.'));
 }
 
 async function pageAdmin(q) {

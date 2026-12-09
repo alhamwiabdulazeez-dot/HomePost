@@ -127,7 +127,8 @@ addColumn('listings', 'featured_until', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('listings', 'reminded_for', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('users', 'terms_accepted_at', 'INTEGER');
 addColumn('users', 'suspended', 'INTEGER NOT NULL DEFAULT 0');
-addColumn('listings', 'is_test', 'INTEGER NOT NULL DEFAULT 0'); // clearly labelled test listings (admin-made, no enquiries)
+addColumn('listings', 'is_test', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('visits', 'source', "TEXT NOT NULL DEFAULT ''"); // where the visitor came from (e.g. facebook, google, direct) // clearly labelled test listings (admin-made, no enquiries)
 addColumn('payments', 'kind', "TEXT NOT NULL DEFAULT 'listing'");
 // listings that were already live before published_at existed
 db.exec('UPDATE listings SET published_at = created_at WHERE published_at = 0 AND paid_until > 0');

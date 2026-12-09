@@ -583,6 +583,7 @@ function trafficStats() {
   const t = range(0), w = range(6), m = range(29);
   return {
     today: { visitors: t.v, views: t.p }, week: { visitors: w.v, views: w.p }, month: { visitors: m.v, views: m.p },
+    sources: db.prepare(`SELECT CASE WHEN source = '' THEN 'untracked' ELSE source END s, SUM(day >= ?) week, COUNT(*) month FROM visits WHERE day >= ? GROUP BY s ORDER BY month DESC, week DESC LIMIT 15`).all(dayStr(6), dayStr(29)),
     days: Array.from({ length: 14 }, (_, i) => { const d = dayStr(13 - i); return { day: d, visitors: byDay[d] ? byDay[d].v : 0 }; }),
   };
 }
@@ -886,6 +887,23 @@ function pageInfo(url) {
 // so nobody can be recognised across days or looked up later. Bots and logged-in admins are not counted.
 const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|node-fetch|headless|monitor|uptime|lighthouse|go-http/i;
 let visitSalt = { day: '', salt: '' };
+// Where a visitor came from: a ?utm_source= tag on the link wins (e.g. homepostuk.co.uk/?utm_source=facebook_ad),
+// then ad click ids, then the referring website. Only the site name is kept, never the full link.
+const SOURCE_HOSTS = [[/(^|.)(facebook.com|fb.com|fb.me|messenger.com)$|com.facebook/, 'facebook'], [/instagram/, 'instagram'], [/tiktok/, 'tiktok'],
+  [/(^|.)(t.co|twitter.com|x.com)$/, 'x'], [/linkedin|lnkd.in/, 'linkedin'], [/reddit/, 'reddit'], [/whatsapp|wa.me/, 'whatsapp'], [/youtube|youtu.be/, 'youtube'],
+  [/pinterest/, 'pinterest'], [/nextdoor/, 'nextdoor'], [/^mail.|outlook.|mail.google|com.google.android.gm/, 'email'],
+  [/(^|.)google.|com.google/, 'google'], [/(^|.)bing.com$/, 'bing'], [/duckduckgo/, 'duckduckgo'], [/yahoo./, 'yahoo'], [/ecosia/, 'ecosia']];
+function visitSource(req, url) {
+  const tag = String(url.searchParams.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30);
+  if (tag) return tag;
+  if (url.searchParams.has('gclid')) return 'google_ad';
+  if (url.searchParams.has('fbclid')) return 'facebook';
+  let host = '';
+  try { host = new URL(String(req.headers.referer || '')).hostname.toLowerCase().replace(/^www./, ''); } catch { return 'direct'; }
+  if (!host || host === new URL(BASE_URL).hostname.replace(/^www./, '') || host === 'localhost') return 'direct';
+  for (const [re, name] of SOURCE_HOSTS) if (re.test(host)) return name;
+  return host.slice(0, 60);
+}
 function recordVisit(req, url, info) {
   try {
     if (req.method !== 'GET' || info.status !== 200 || url.pathname.startsWith('/admin')) return;
@@ -895,7 +913,8 @@ function recordVisit(req, url, info) {
     const day = new Date().toISOString().slice(0, 10);
     if (visitSalt.day !== day) { visitSalt = { day, salt: crypto.randomBytes(16).toString('hex') }; db.prepare('DELETE FROM visits WHERE day < ?').run(new Date(Date.now() - 120 * DAY).toISOString().slice(0, 10)); }
     const vid = crypto.createHash('sha256').update(visitSalt.salt + '|' + clientIp(req) + '|' + ua).digest('hex').slice(0, 24);
-    db.prepare('INSERT INTO visits (day, vid, views) VALUES (?,?,1) ON CONFLICT(day, vid) DO UPDATE SET views = views + 1').run(day, vid);
+    // A person's first known source of the day is kept; a later visit only replaces it if the first one was 'direct'.
+    db.prepare("INSERT INTO visits (day, vid, views, source) VALUES (?,?,1,?) ON CONFLICT(day, vid) DO UPDATE SET views = views + 1, source = CASE WHEN source IN ('', 'direct') AND excluded.source <> 'direct' THEN excluded.source ELSE source END").run(day, vid, visitSource(req, url));
   } catch (e) { console.error('[visits]', e.message); }
 }
 

@@ -202,3 +202,8 @@ a.stat:hover { transform: translateY(-2px); }
 .benefit p { margin: 0; color: var(--muted); line-height: 1.55; font-size: .95rem; }
 .bicon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gold-soft); color: var(--gold-dark); font-weight: 700; font-size: 1.15rem; }
 [data-theme="dark"] .bicon { color: var(--gold); }
+.srcs { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.srcs th { text-align: left; font-size: .78rem; color: var(--muted); font-weight: 600; padding: 4px 8px; }
+.srcs th:not(:first-child), .srcs td:not(:first-child) { text-align: right; width: 80px; }
+.srcs td { padding: 7px 8px; border-top: 1px solid var(--line, #e6e8ee); vertical-align: middle; }
+.srcs td i { display: block; height: 5px; background: var(--gold); border-radius: 3px; margin-top: 4px; }
