@@ -13,7 +13,7 @@ Set environment variables in the same PowerShell window before `node server.js`,
 ## Features
 - Accounts (scrypt hashes, httpOnly session cookie), self-service account deletion
 - Buyers: free search + filters, list or **map view** (plus a location map on every listing), **radius search** (1 to 50 miles around a town/postcode) and **Near me**, favourites, message sellers, **saved searches with email alerts**
-- Sellers: listings with photos, 19.99 GBP / 30 days, renew, enquiries inbox, **Featured boost** (14.99 GBP / 7 days: top of search, gold badge, home page)
+- Sellers: listings with photos, 9.99 GBP / 30 days, renew, enquiries inbox, **Featured boost** (14.99 GBP / 7 days: top of search, gold badge, home page)
 - Emails: welcome, new-enquiry (to seller, reply-to buyer), enquiry confirmation, payment receipts, expiry reminder (3 days before), saved-search alerts
 
 ## Environment variables

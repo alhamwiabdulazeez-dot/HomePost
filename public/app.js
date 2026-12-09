@@ -3,7 +3,7 @@
 const app = document.getElementById('app');
 const nav = document.getElementById('nav');
 let me = null;
-let config = { fee_pence: 1999, days: 30, property_types: [] };
+let config = { fee_pence: 999, days: 30, property_types: [] };
 
 // ---------- helpers ----------
 function h(tag, attrs, ...kids) {

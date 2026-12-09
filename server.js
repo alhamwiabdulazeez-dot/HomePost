@@ -8,7 +8,7 @@ const mail = require('./mail');
 const geo = require('./geo');
 
 const PORT = process.env.PORT || 3000;
-const LISTING_FEE_PENCE = 1999; // per listing, per 30 days
+const LISTING_FEE_PENCE = 999; // per listing, per 30 days
 const LISTING_DAYS = 30;
 const FEATURE_FEE_PENCE = 1499; // optional boost: top of search + gold badge
 const FEATURE_DAYS = 7;
