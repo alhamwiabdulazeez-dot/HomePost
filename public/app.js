@@ -558,7 +558,7 @@ async function pageAdmin(q) {
         h('div', { class: 'panel', style: 'margin-top:20px' }, h('h3', { style: 'margin-top:0' }, `Test listings: ${s.test_listings}`),
           h('p', { class: 'meta' }, 'Clearly labelled sample listings for showing how the site works. They have no messages, are hidden from Google and alerts, and expire after 30 days.'),
           h('div', { class: 'row' },
-            h('button', { class: 'btn secondary', type: 'button', onclick: act(() => api('POST', '/api/admin/test-listings', {}), 'Added 10 test listings') }, 'Add 10 test listings'),
+            h('button', { class: 'btn secondary', type: 'button', onclick: act(() => api('POST', '/api/admin/test-listings', {}), s.test_listings ? 'Test listings replaced' : 'Added 10 test listings') }, s.test_listings ? 'Replace the test listings' : 'Add 10 test listings'),
             s.test_listings > 0 && h('button', { class: 'btn danger', type: 'button', onclick: act(async () => { if (!confirm('Delete all test listings? This cannot be undone.')) throw new Error('Cancelled'); await api('DELETE', '/api/admin/test-listings'); }, 'Test listings deleted') }, 'Delete all test listings'))),
         trafficBox(s.traffic));
     } else if (tab === 'reports') {

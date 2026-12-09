@@ -600,15 +600,20 @@ const TEST_LISTINGS = [
   ['sale', 210000, 'Bungalow', 2, 1, 'Nottingham', 'NG1', 52.9548, -1.1581],
   ['rent', 950, 'Flat', 2, 2, 'Liverpool', 'L1', 53.4084, -2.9916],
 ];
+// Each test listing gets a drawn illustration clearly marked "SAMPLE IMAGE" (public/test-images), never a real property photo.
+const testImage = (i) => JSON.stringify([`/test-images/test-${i + 1}.jpg`]);
+// Test listings made before the images existed get theirs added on start-up.
+TEST_LISTINGS.forEach((row, i) => db.prepare("UPDATE listings SET images = ? WHERE is_test = 1 AND images = '[]' AND city = ?").run(testImage(i), row[5]));
 route('POST', '/api/admin/test-listings', (req) => {
   const admin = requireAdmin(req);
   const t = now(); const until = t + LISTING_DAYS * DAY;
   const ins = db.prepare(`INSERT INTO listings (user_id,title,description,listing_type,price,property_type,bedrooms,bathrooms,address,city,postcode,images,paid_until,created_at,published_at,lat,lng,is_test)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,'[]',?,?,?,?,?,1)`);
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)`);
+  db.prepare('DELETE FROM listings WHERE is_test = 1').run(); // pressing the button again replaces the set rather than doubling it
   TEST_LISTINGS.forEach(([type, price, ptype, beds, baths, city, pc, lat, lng], i) => {
     const title = `TEST LISTING – ${beds} bed ${ptype.toLowerCase()} ${type === 'sale' ? 'for sale' : 'to rent'}`;
     const desc = 'This is a test listing, used to show how HomePost works. It is not a real property and is not for sale or rent. Messages are turned off for this listing.';
-    ins.run(admin.id, title, desc, type, price, ptype, beds, baths, 'Test listing – not a real address', city, pc, until, t + i, t + i, lat, lng);
+    ins.run(admin.id, title, desc, type, price, ptype, beds, baths, 'Test listing – not a real address', city, pc, testImage(i), until, t + i, t + i, lat, lng);
   });
   audit(admin, 'add_test_listings', `${TEST_LISTINGS.length} test listings`);
   return { ok: true, added: TEST_LISTINGS.length };
