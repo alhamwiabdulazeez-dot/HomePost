@@ -367,13 +367,13 @@ function pageLetRoom() {
   const start = () => h('a', { class: 'btn gold', href: me ? '/listing-form' : '/signup' }, 'Create your room listing');
   const free = freeNow();
   show(
-    h('section', { class: 'hero' }, h('h1', {}, 'Letting a room?'), h('p', {}, `${free ? `List your first room free for ${config.days} days.` : `List your room for ${fee()} per ${config.days} days.`} No agent fees and no commission. Enquiries come straight to you.`), start()),
+    h('section', { class: 'hero' }, h('h1', {}, 'Letting a room?'), h('p', {}, `${free ? `List your first room free for ${config.days} days.` : `Message us and we will list your first room free for ${config.days} days.`} No agent fees and no commission. Enquiries come straight to you.`), start()),
     h('div', { class: 'grid' }, ...[
       ['1. Create your account', 'Sign up in under a minute.'],
-      ['2. Add your room', `Choose “Room / house share”, add photos, rent and a description. ${free ? 'It goes live straight away, no card needed.' : 'Pay securely to go live.'}`],
-      ['3. Get enquiries', `Messages arrive in your dashboard and email.${free ? ` After the free ${config.days} days it is ${fee()} per ${config.days} days, only if you choose to renew.` : ''}`],
+      ['2. Add your room', `Choose “Room / house share”, add photos, rent and a description. ${free ? 'It goes live straight away, no card needed.' : 'Do not pay yet: message us first to get your first listing free.'}`],
+      ['3. Get enquiries', `Messages arrive in your dashboard and email. After the free ${config.days} days it is ${fee()} per ${config.days} days, only if you choose to renew.`],
     ].map(([t, p]) => h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, t), h('p', { class: 'meta' }, p)))),
-    h('p', { class: 'meta' }, free ? 'The free offer is for early listings only, one per person. ' : '', 'Not sure what to charge? ', h('a', { href: '/room-rent-calculator' }, 'Try the room rent calculator'), '.'),
+    h('p', { class: 'meta' }, 'The free offer is for early listings only, one per person. ', !free && h('span', {}, 'Message us at ', askFreeLink(), '. '), 'Not sure what to charge? ', h('a', { href: '/room-rent-calculator' }, 'Try the room rent calculator'), '.'),
     h('article', { class: 'guide' }, h('h2', {}, GUIDE.title), h('p', {}, GUIDE.intro),
       ...GUIDE.sections.flatMap(([t, ps]) => [h('h3', {}, t), ...ps.map((p) => h('p', {}, p))]),
       h('div', { class: 'notice' }, `${GUIDE.disclaimer} Checked ${GUIDE.checked}.`),
@@ -412,7 +412,9 @@ function pageRentCalc() {
     h('p', { class: 'meta' }, 'UK average: ', h('a', { href: GUIDE.average.source, target: '_blank', rel: 'noopener' }, 'SpareRoom Rental Index'), `, ${GUIDE.average.period}, adverts with bills included. It is an average of asking rents, not a valuation: size, area, en-suite and bills all change what a room can get, and London pushes the UK figure up, so many towns are well below it. Count any extra charges for bills or meals as income too. General information only, not tax advice.`));
 }
 
-// True when this visitor's next new listing would go live free.
+// Email link for asking us to publish a first listing free.
+const askFreeLink = (title) => h('a', { href: 'mailto:' + BIZ.email + '?subject=' + encodeURIComponent('Free first listing' + (title ? ': ' + title : '')) }, BIZ.email);
+// True when this visitor's next new listing would go live free automatically.
 const freeNow = () => (me ? !!me.free_listing : config.free_left > 0);
 
 function pageSell() {
@@ -550,7 +552,8 @@ async function pagePay(id) {
     h('p', {}, h('strong', {}, l.title)), h('p', {}, `${fee()} keeps this listing live for ${config.days} days. Renewing early adds ${config.days} days to your current expiry.`),
     config.payment_mode === 'stripe'
       ? h('div', { class: 'notice' }, 'You will be taken to Stripe to pay by card. HomePost never sees your card details.')
-      : h('div', { class: 'warn' }, 'Test mode: no real payment is taken and no card details are collected.'), err, btn));
+      : h('div', { class: 'warn' }, 'Test mode: no real payment is taken and no card details are collected.'),
+    l.status === 'unpaid' && h('div', { class: 'notice' }, 'First listing? Message us before you pay and we can publish it free: ', askFreeLink(l.title)), err, btn));
 }
 
 async function pageFeature(id) {

@@ -26,8 +26,9 @@ const MIME = {
 };
 const PROPERTY_TYPES = ['Detached', 'Semi-detached', 'Terraced', 'Flat', 'Room / house share', 'Bungalow', 'Cottage', 'Land', 'Other'];
 const ROOM_TYPE = 'Room / house share';
-// Launch offer: each account's first listing goes live free, until this many accounts have used it. 0 switches it off.
-const FREE_LISTINGS = Math.max(0, Number(process.env.FREE_LISTINGS ?? 50) || 0);
+// Free first listings are normally given by an admin on request (Admin -> Listings -> Publish free).
+// Set FREE_LISTINGS to a number to publish each account's first listing free automatically, up to that many accounts.
+const FREE_LISTINGS = Math.max(0, Number(process.env.FREE_LISTINGS ?? 0) || 0);
 const GUIDE = require('./public/guide.js'); // landlord guide text, shared with the browser
 
 // ---------- helpers ----------
@@ -907,9 +908,8 @@ function pageInfo(url) {
   }
   if (top === 'sell') { info.title = 'Sell or let your property – HomePost'; info.desc = 'List your property on HomePost and reach buyers and renters directly, with no agent fees.'; info.canonical = BASE_URL + '/sell'; return info; }
   if (top === 'let-a-room') {
-    const free = freeLeft() > 0;
-    info.title = free ? 'Letting a room? List it free – HomePost' : 'Letting a room? – HomePost';
-    info.desc = (free ? 'List your first room free for 30 days' : 'List your room') + ', with no agent fees or commission. Plus a plain-English checklist for taking in a lodger in England.';
+    info.title = 'Letting a room? List it free – HomePost';
+    info.desc = (freeLeft() > 0 ? 'List your first room free for 30 days' : 'Message us to list your first room free for 30 days') + ', with no agent fees or commission. Plus a plain-English checklist for taking in a lodger in England.';
     info.canonical = BASE_URL + '/let-a-room';
     info.body = '<h1>Letting a room?</h1><p>' + esc(info.desc) + '</p><h2>' + esc(GUIDE.title) + '</h2><p>' + esc(GUIDE.intro) + '</p>'
       + GUIDE.sections.map(([t, ps]) => '<h3>' + esc(t) + '</h3>' + ps.map((p) => '<p>' + esc(p) + '</p>').join('')).join('') + '<p>' + esc(GUIDE.disclaimer) + '</p>';
