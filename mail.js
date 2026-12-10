@@ -71,6 +71,11 @@ const templates = {
     text: `Hi ${seller.name},\n\nYour listing "${listing.title}" expires on ${date(listing.paid_until)}. Renew to keep it live.\n\n${BASE_URL}/pay/${listing.id}`,
     html: layout('Your listing expires soon', `<p>Hi ${esc(seller.name)},</p><p>Your listing <strong>${esc(listing.title)}</strong> expires on <strong>${esc(date(listing.paid_until))}</strong>. Renew now to keep it live. Renewing early adds time to your current expiry.</p>${button(BASE_URL + '/pay/' + listing.id, 'Renew listing')}`),
   }),
+  freeListing: ({ seller, listing, left }) => ({
+    subject: `New free listing to check: ${listing.title}`,
+    text: `${seller.name} (${seller.email}) published a free listing: ${listing.title}\n${BASE_URL}/listing/${listing.id}\nFree places left: ${left}`,
+    html: layout('New free listing', `<p><strong>${esc(seller.name)}</strong> (${esc(seller.email)}) published a free listing: <strong>${esc(listing.title)}</strong>.</p><p>Please check it looks genuine. Free places left: ${left}.</p>${button(BASE_URL + '/listing/' + listing.id, 'View the listing')}`),
+  }),
   listingRemoved: ({ seller, listing, reason }) => ({
     subject: `Your listing was removed: ${listing.title}`,
     text: `Hi ${seller.name},\n\nYour listing "${listing.title}" has been removed from HomePost.${reason ? '\n\nReason: ' + reason : ''}\n\nIf you think this is a mistake, reply to this email.`,

@@ -26,6 +26,8 @@ const MIME = {
 };
 const PROPERTY_TYPES = ['Detached', 'Semi-detached', 'Terraced', 'Flat', 'Room / house share', 'Bungalow', 'Cottage', 'Land', 'Other'];
 const ROOM_TYPE = 'Room / house share';
+// Launch offer: each account's first listing goes live free, until this many accounts have used it. 0 switches it off.
+const FREE_LISTINGS = Math.max(0, Number(process.env.FREE_LISTINGS ?? 50) || 0);
 const GUIDE = require('./public/guide.js'); // landlord guide text, shared with the browser
 
 // ---------- helpers ----------
@@ -243,7 +245,7 @@ const route = (method, pattern, handler) => {
 };
 
 route('GET', '/api/config', () => ({
-  fee_pence: LISTING_FEE_PENCE, days: LISTING_DAYS, feature_fee_pence: FEATURE_FEE_PENCE, feature_days: FEATURE_DAYS,
+  free_left: freeLeft(), fee_pence: LISTING_FEE_PENCE, days: LISTING_DAYS, feature_fee_pence: FEATURE_FEE_PENCE, feature_days: FEATURE_DAYS,
   property_types: PROPERTY_TYPES, payment_mode: STRIPE_KEY ? 'stripe' : paymentProvider.name,
   // Map tiles: set MAP_TILE_URL (e.g. a Geoapify/MapTiler tile address with your key) and MAP_ATTRIBUTION for production; falls back to OpenStreetMap.
   map_tiles: process.env.MAP_TILE_URL || '', map_attribution: process.env.MAP_ATTRIBUTION || '',
@@ -282,7 +284,10 @@ route('POST', '/api/logout', (req) => {
   return { headers: { 'Set-Cookie': 'hp_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' }, body: { ok: true } };
 });
 
-route('GET', '/api/me', (req) => ({ user: currentUser(req) }));
+route('GET', '/api/me', (req) => {
+  const user = currentUser(req);
+  return { user: user && { ...user, free_listing: freeEligible(user.id) } };
+});
 
 // Public search (buyers, free). Only live (paid) listings appear.
 // `get(key)` returns the filter value or null; shared by search and saved-search alerts.
@@ -386,6 +391,23 @@ route('GET', '/api/my/listings', (req) => {
   return { listings: rows.map((r) => ({ ...publicListing(r, { includeStatus: true }), enquiry_count: r.enquiry_count })) };
 });
 
+const freeLeft = () => Math.max(0, FREE_LISTINGS - db.prepare('SELECT COUNT(*) c FROM users WHERE free_used = 1').get().c);
+// Free offer is for people who have never had a listing live (paid, admin-published or free).
+const freeEligible = (userId) => freeLeft() > 0
+  && !db.prepare('SELECT free_used FROM users WHERE id = ?').get(userId).free_used
+  && !db.prepare('SELECT 1 FROM payments WHERE user_id = ?').get(userId)
+  && !db.prepare('SELECT 1 FROM listings WHERE user_id = ? AND paid_until > 0').get(userId);
+function publishFree(l, u) {
+  const until = now() + LISTING_DAYS * DAY;
+  db.prepare('UPDATE listings SET paid_until = ?, published_at = ? WHERE id = ?').run(until, now(), l.id);
+  db.prepare('UPDATE users SET free_used = 1 WHERE id = ?').run(u.id);
+  db.prepare('INSERT INTO payments (listing_id, user_id, amount_pence, provider, reference, kind, created_at) VALUES (?,?,?,?,?,?,?)')
+    .run(l.id, u.id, 0, 'founding-free', 'free_' + crypto.randomBytes(6).toString('hex'), 'listing', now());
+  // Nobody paid, so tell the admins to look the new listing over.
+  for (const to of ADMIN_EMAILS) mail.send('freeListing', to, { seller: u, listing: l, left: freeLeft() });
+  return until;
+}
+
 route('POST', '/api/listings', (req, res, p, body) => {
   const u = requireUser(req);
   const f = listingFields(body);
@@ -395,7 +417,10 @@ route('POST', '/api/listings', (req, res, p, body) => {
      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,0,?)`
   ).run(u.id, f.title, f.description, f.listing_type, f.price, f.property_type, f.bedrooms, f.bathrooms, f.address, f.city, f.postcode, JSON.stringify(images), now());
   geo.geocodeListing(Number(r.lastInsertRowid)).catch(() => {});
-  return { status: 201, body: { id: Number(r.lastInsertRowid) } };
+  const id = Number(r.lastInsertRowid);
+  if (!freeEligible(u.id)) return { status: 201, body: { id } };
+  publishFree({ id, ...f }, u);
+  return { status: 201, body: { id, free: true } };
 });
 
 function ownedListing(req, id) {
@@ -450,7 +475,11 @@ async function payFor(kind, u, l) {
   const until = activateListing(l, u.id, result, paymentProvider.name, kind);
   return { ok: true, until, amount_pence: amount, reference: result.reference };
 }
-route('POST', '/api/listings/:id/pay', async (req, res, p) => { const { u, l } = ownedListing(req, p.id); return payFor('listing', u, l); });
+route('POST', '/api/listings/:id/pay', async (req, res, p) => {
+  const { u, l } = ownedListing(req, p.id);
+  if (freeEligible(u.id)) return { ok: true, free: true, until: publishFree(l, u) };
+  return payFor('listing', u, l);
+});
 route('POST', '/api/listings/:id/feature', async (req, res, p) => { const { u, l } = ownedListing(req, p.id); return payFor('featured', u, l); });
 
 // Called when the seller returns from Stripe; verifies the session with Stripe and activates (idempotent).
@@ -878,8 +907,9 @@ function pageInfo(url) {
   }
   if (top === 'sell') { info.title = 'Sell or let your property – HomePost'; info.desc = 'List your property on HomePost and reach buyers and renters directly, with no agent fees.'; info.canonical = BASE_URL + '/sell'; return info; }
   if (top === 'let-a-room') {
-    info.title = 'Letting a room in Hull? List it free – HomePost';
-    info.desc = 'List your room free for your first 30 days, with no agent fees or commission. Plus a plain-English checklist for taking in a lodger in England.';
+    const free = freeLeft() > 0;
+    info.title = free ? 'Letting a room in Hull? List it free – HomePost' : 'Letting a room in Hull? – HomePost';
+    info.desc = (free ? 'List your first room free for 30 days' : 'List your room') + ', with no agent fees or commission. Plus a plain-English checklist for taking in a lodger in England.';
     info.canonical = BASE_URL + '/let-a-room';
     info.body = '<h1>Letting a room in Hull?</h1><p>' + esc(info.desc) + '</p><h2>' + esc(GUIDE.title) + '</h2><p>' + esc(GUIDE.intro) + '</p>'
       + GUIDE.sections.map(([t, ps]) => '<h3>' + esc(t) + '</h3>' + ps.map((p) => '<p>' + esc(p) + '</p>').join('')).join('') + '<p>' + esc(GUIDE.disclaimer) + '</p>';

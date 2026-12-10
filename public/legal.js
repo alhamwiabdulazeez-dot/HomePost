@@ -5,7 +5,7 @@ const BIZ = {
   address: 'United Kingdom',               // registered office / postal address
   number: '',                              // company number, only if a limited company
   email: 'hello@homepostuk.co.uk',         // contact email shown to users (replies reach your Gmail via REPLY_TO)
-  updated: '5 December 2026',
+  updated: '10 December 2026',
 };
 
 const LEGAL = {
@@ -15,6 +15,7 @@ const LEGAL = {
     ['Your account', ['You must be 18 or over. Give accurate details and keep your password private. You are responsible for activity on your account. You can delete your account at any time from your account page.']],
     ['Browsing and contacting sellers', ['Browsing and contacting sellers is free. Do not use contact details from the site to send spam or unrelated marketing.']],
     ['Listing fees', ['Sellers pay a fee for each listing to keep it live for a set period (the price and period are shown before you pay). An optional Featured boost is also available for a separate fee. Payments are taken by Stripe; we never see your card details. Fees are shown in pounds sterling and include VAT where it applies.',
+      'We may offer a free first listing as a launch offer. It is limited to one per person and a limited number of listings, can be withdrawn at any time for new listings, and renewing is charged at the normal fee.',
       'Because a listing goes live as soon as you pay, you ask us to start the service immediately and you agree that once it is live you lose the 14-day right to cancel, except where the law says otherwise. If a listing is removed by us for a reason that is our fault, we will refund the unused part of the fee. If we remove a listing because it broke these terms, the fee is not refunded.']],
     ['What you may post', ['You must be the owner of the property or authorised by the owner to advertise it, and everything you post must be accurate, lawful and not misleading. You must have the right to use any photos. Do not post anything discriminatory, fraudulent, offensive or that infringes someone else’s rights. Landlords and agents must follow the law on lettings, including any rules on fees and on describing properties.',
       'You keep ownership of what you post, and you give us a licence to display it on HomePost and in related search and email services while your listing is live.']],
