@@ -546,7 +546,7 @@ async function pagePay(id) {
     h('p', {}, h('strong', {}, l.title)), h('p', {}, `${fee()} keeps this listing live for ${config.days} days. Renewing early adds ${config.days} days to your current expiry.`),
     config.payment_mode === 'stripe'
       ? h('div', { class: 'notice' }, 'You will be taken to Stripe to pay by card. HomePost never sees your card details.')
-      : h('div', { class: 'warn' }, 'Test mode: no real payment is taken and no card details are collected.'), err, btn));
+      : h('div', { class: 'warn' }, 'Test mode: no real payment is taken and no card details are collected.'), l.status === 'unpaid' && me.free_note && h('p', { class: 'meta' }, me.free_note), err, btn));
 }
 
 async function pageFeature(id) {

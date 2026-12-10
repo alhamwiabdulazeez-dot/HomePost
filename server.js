@@ -287,7 +287,7 @@ route('POST', '/api/logout', (req) => {
 
 route('GET', '/api/me', (req) => {
   const user = currentUser(req);
-  return { user: user && { ...user, free_listing: freeEligible(user.id) } };
+  return { user: user && { ...user, free_listing: freeEligible(user.id), free_note: freeBlocked(user.id) } };
 });
 
 // Public search (buyers, free). Only live (paid) listings appear.
@@ -394,10 +394,15 @@ route('GET', '/api/my/listings', (req) => {
 
 const freeLeft = () => Math.max(0, FREE_LISTINGS - db.prepare('SELECT COUNT(*) c FROM users WHERE free_used = 1').get().c);
 // Free offer is for people who have never had a listing live (paid, admin-published or free).
-const freeEligible = (userId) => freeLeft() > 0
-  && !db.prepare('SELECT free_used FROM users WHERE id = ?').get(userId).free_used
-  && !db.prepare('SELECT 1 FROM payments WHERE user_id = ?').get(userId)
-  && !db.prepare('SELECT 1 FROM listings WHERE user_id = ? AND paid_until > 0').get(userId);
+// Why this account can't have the free listing (null = it can), so the publish page can say so.
+function freeBlocked(userId) {
+  if (freeLeft() <= 0) return 'The free first listing offer has ended.';
+  const had = db.prepare('SELECT free_used FROM users WHERE id = ?').get(userId).free_used
+    || db.prepare('SELECT 1 FROM payments WHERE user_id = ?').get(userId)
+    || db.prepare('SELECT 1 FROM listings WHERE user_id = ? AND paid_until > 0').get(userId);
+  return had ? 'The free listing is for first listings only, and this account has already had a listing published.' : null;
+}
+const freeEligible = (userId) => !freeBlocked(userId);
 function publishFree(l, u) {
   const until = now() + LISTING_DAYS * DAY;
   db.prepare('UPDATE listings SET paid_until = ?, published_at = ? WHERE id = ?').run(until, now(), l.id);
