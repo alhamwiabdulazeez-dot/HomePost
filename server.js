@@ -916,10 +916,10 @@ function pageInfo(url) {
     return info;
   }
   if (top === 'room-rent-calculator') {
-    info.title = 'Hull room rent calculator – what could your room earn? | HomePost';
+    info.title = 'Room rent calculator – what could your room earn? | HomePost';
     info.desc = `The average room rent in Hull is £${GUIDE.hull.rent} a month with bills included (SpareRoom, ${GUIDE.hull.period}). See your yearly income and the Rent a Room tax-free amount.`;
     info.canonical = BASE_URL + '/room-rent-calculator';
-    info.body = '<h1>Hull room rent calculator</h1><p>' + esc(info.desc) + '</p>';
+    info.body = '<h1>Room rent calculator</h1><p>' + esc(info.desc) + '</p>';
     return info;
   }
   const LEGAL_TITLES = { terms: 'Terms of use', privacy: 'Privacy policy', cookies: 'Cookies' };

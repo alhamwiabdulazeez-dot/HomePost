@@ -403,8 +403,8 @@ function pageRentCalc() {
   };
   [rent, months, shared].forEach((el) => el.addEventListener('input', draw));
   draw();
-  show(h('h1', {}, 'Hull room rent calculator'),
-    h('p', {}, 'See what a room could earn you in a year, how it compares with the Hull average and whether it fits within the tax-free Rent a Room amount.'),
+  show(h('h1', {}, 'Room rent calculator'),
+    h('p', {}, 'See what a room could earn you in a year, how it compares with a typical rent and whether it fits within the tax-free Rent a Room amount.'),
     h('div', { class: 'panel' },
       h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Monthly rent you plan to charge (£)'), rent), h('div', {}, h('label', {}, 'Months let per year'), months)),
       h('label', { class: 'check' }, shared, ' I share the rental income with someone else')),
