@@ -367,13 +367,13 @@ function pageLetRoom() {
   const start = () => h('a', { class: 'btn gold', href: me ? '/listing-form' : '/signup' }, 'Create your room listing');
   const free = freeNow();
   show(
-    h('section', { class: 'hero' }, h('h1', {}, 'Letting a room?'), h('p', {}, `${free ? `List your first room free for ${config.days} days.` : `Message us and we will list your first room free for ${config.days} days.`} No agent fees and no commission. Enquiries come straight to you.`), start()),
+    h('section', { class: 'hero' }, h('h1', {}, 'Letting a room?'), h('p', {}, `${free ? `List your first room free for ${config.days} days.` : `List your room for ${fee()} per ${config.days} days.`} No agent fees and no commission. Enquiries come straight to you.`), start()),
     h('div', { class: 'grid' }, ...[
       ['1. Create your account', 'Sign up in under a minute.'],
-      ['2. Add your room', `Choose “Room / house share”, add photos, rent and a description. ${free ? 'It goes live straight away, no card needed.' : 'Do not pay yet: message us first to get your first listing free.'}`],
-      ['3. Get enquiries', `Messages arrive in your dashboard and email. After the free ${config.days} days it is ${fee()} per ${config.days} days, only if you choose to renew.`],
+      ['2. Add your room', `Choose “Room / house share”, add photos, rent and a description. ${free ? 'Then press “Free First List” to go live. No card needed.' : 'Pay securely to go live.'}`],
+      ['3. Get enquiries', `Messages arrive in your dashboard and email.${free ? ` After the free ${config.days} days it is ${fee()} per ${config.days} days, only if you choose to renew.` : ''}`],
     ].map(([t, p]) => h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, t), h('p', { class: 'meta' }, p)))),
-    h('p', { class: 'meta' }, 'The free offer is for early listings only, one per person. ', !free && h('span', {}, 'Message us at ', askFreeLink(), '. '), 'Not sure what to charge? ', h('a', { href: '/room-rent-calculator' }, 'Try the room rent calculator'), '.'),
+    h('p', { class: 'meta' }, free ? 'The free offer is for early listings only, one per person. ' : '', 'Not sure what to charge? ', h('a', { href: '/room-rent-calculator' }, 'Try the room rent calculator'), '.'),
     h('article', { class: 'guide' }, h('h2', {}, GUIDE.title), h('p', {}, GUIDE.intro),
       ...GUIDE.sections.flatMap(([t, ps]) => [h('h3', {}, t), ...ps.map((p) => h('p', {}, p))]),
       h('div', { class: 'notice' }, `${GUIDE.disclaimer} Checked ${GUIDE.checked}.`),
@@ -412,9 +412,7 @@ function pageRentCalc() {
     h('p', { class: 'meta' }, 'UK average: ', h('a', { href: GUIDE.average.source, target: '_blank', rel: 'noopener' }, 'SpareRoom Rental Index'), `, ${GUIDE.average.period}, adverts with bills included. It is an average of asking rents, not a valuation: size, area, en-suite and bills all change what a room can get, and London pushes the UK figure up, so many towns are well below it. Count any extra charges for bills or meals as income too. General information only, not tax advice.`));
 }
 
-// Email link for asking us to publish a first listing free.
-const askFreeLink = (title) => h('a', { href: 'mailto:' + BIZ.email + '?subject=' + encodeURIComponent('Free first listing' + (title ? ': ' + title : '')) }, BIZ.email);
-// True when this visitor's next new listing would go live free automatically.
+// True when this visitor can publish their first listing free.
 const freeNow = () => (me ? !!me.free_listing : config.free_left > 0);
 
 function pageSell() {
@@ -453,7 +451,7 @@ async function pageDashboard(q) {
       h('td', {}, h('span', { class: 'status ' + l.status }, l.status === 'live' ? 'Live' : l.status === 'unpaid' ? 'Awaiting payment' : l.status === 'moderated' ? 'Removed' : 'Expired'), l.status === 'live' && h('div', { class: 'meta' }, 'until ' + fmtDate(l.paid_until)), l.featured && h('div', { class: 'meta' }, '★ Featured until ' + fmtDate(l.featured_until))),
       h('td', {}, l.enquiry_count),
       h('td', {}, l.status === 'moderated' ? h('span', { class: 'meta' }, 'Removed by HomePost. Contact support.') : h('div', { class: 'actions' },
-        h('a', { class: 'btn small', href: '/pay/' + l.id }, l.status === 'live' ? 'Renew' : l.status === 'unpaid' && me.free_listing ? 'Publish free' : `Pay ${fee()}`),
+        h('a', { class: 'btn small', href: '/pay/' + l.id }, l.status === 'live' ? 'Renew' : l.status === 'unpaid' && me.free_listing ? 'Free First List' : `Pay ${fee()}`),
         l.status === 'live' && h('a', { class: 'btn gold small', href: '/feature/' + l.id }, l.featured ? '★ Extend' : '★ Feature'),
         h('a', { class: 'btn secondary small', href: '/listing-form/' + l.id }, 'Edit'),
         h('button', { class: 'btn danger small', onclick: async () => { if (!confirm('Remove this listing? This cannot be undone.')) return; await api('DELETE', '/api/listings/' + l.id); toast('Listing removed'); pageDashboard(); } }, 'Remove')))));
@@ -516,18 +514,14 @@ async function pageListingForm(id) {
     const body = { images }; for (const [k, el] of Object.entries(f)) body[k] = el.value;
     try {
       if (ex) { await api('PUT', '/api/listings/' + ex.id, body); toast('Listing updated'); navigate('/dashboard'); }
-      else {
-        const r = await api('POST', '/api/listings', body);
-        if (r.free) { me.free_listing = false; toast('Your listing is live, free'); navigate('/listing/' + r.id); }
-        else { toast('Saved, now pay to go live'); navigate('/pay/' + r.id); }
-      }
+      else { const r = await api('POST', '/api/listings', body); toast(freeNow() ? 'Saved. Press Free First List to go live' : 'Saved, now pay to go live'); navigate('/pay/' + r.id); }
     } catch (x) { err.replaceChildren(errBox(x.message)); }
   } },
     h('label', {}, 'Headline'), f.title, h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Listing type'), f.listing_type), h('div', {}, h('label', {}, 'Property type'), f.property_type)), roomHint,
     h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Price (£)'), f.price), h('div', {}, h('label', {}, 'Bedrooms'), f.bedrooms), h('div', {}, h('label', {}, 'Bathrooms'), f.bathrooms)),
     h('label', {}, 'Street address'), f.address, h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Town / city'), f.city), h('div', {}, h('label', {}, 'Postcode'), f.postcode)),
     h('label', {}, 'Description'), f.description, h('label', {}, 'Photos (up to 6, JPEG/PNG/WebP, 3 MB each)'), file, photos, err,
-    h('button', { class: 'btn', type: 'submit' }, ex ? 'Save changes' : freeNow() ? `Publish free for ${config.days} days` : 'Save and continue to payment'));
+    h('button', { class: 'btn', type: 'submit' }, ex ? 'Save changes' : freeNow() ? 'Save and continue' : 'Save and continue to payment'));
   show(h('h1', {}, ex ? 'Edit listing' : 'Create a listing'), form);
 }
 
@@ -545,15 +539,14 @@ async function pagePay(id) {
       if (r.checkout_url) { location.href = r.checkout_url; return; } // Stripe-hosted checkout
       toast('Payment successful and your listing is live!'); navigate('/listing/' + id);
     } catch (x) { err.replaceChildren(errBox(x.message)); btn.disabled = false; }
-  } }, free ? `Publish free for ${config.days} days` : config.payment_mode === 'stripe' ? `Pay ${fee()} securely with Stripe` : `Pay ${fee()} (test mode)`);
+  } }, free ? 'Free First List' : config.payment_mode === 'stripe' ? `Pay ${fee()} securely with Stripe` : `Pay ${fee()} (test mode)`);
   if (free) return show(h('div', { class: 'authbox panel' }, h('h1', {}, 'Publish your listing'), h('p', {}, h('strong', {}, l.title)),
     h('p', {}, `Your first listing is free for ${config.days} days. No card needed. After that it is ${fee()} per ${config.days} days, only if you choose to renew.`), err, btn));
   show(h('div', { class: 'authbox panel' }, h('h1', {}, 'Publish your listing'),
     h('p', {}, h('strong', {}, l.title)), h('p', {}, `${fee()} keeps this listing live for ${config.days} days. Renewing early adds ${config.days} days to your current expiry.`),
     config.payment_mode === 'stripe'
       ? h('div', { class: 'notice' }, 'You will be taken to Stripe to pay by card. HomePost never sees your card details.')
-      : h('div', { class: 'warn' }, 'Test mode: no real payment is taken and no card details are collected.'),
-    l.status === 'unpaid' && h('div', { class: 'notice' }, 'First listing? Message us before you pay and we can publish it free: ', askFreeLink(l.title)), err, btn));
+      : h('div', { class: 'warn' }, 'Test mode: no real payment is taken and no card details are collected.'), err, btn));
 }
 
 async function pageFeature(id) {

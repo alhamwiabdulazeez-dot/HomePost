@@ -26,9 +26,9 @@ const MIME = {
 };
 const PROPERTY_TYPES = ['Detached', 'Semi-detached', 'Terraced', 'Flat', 'Room / house share', 'Bungalow', 'Cottage', 'Land', 'Other'];
 const ROOM_TYPE = 'Room / house share';
-// Free first listings are normally given by an admin on request (Admin -> Listings -> Publish free).
-// Set FREE_LISTINGS to a number to publish each account's first listing free automatically, up to that many accounts.
-const FREE_LISTINGS = Math.max(0, Number(process.env.FREE_LISTINGS ?? 0) || 0);
+// Launch offer: a first-time seller can press "Free First List" to publish without paying, until this many
+// accounts have used it. Set FREE_LISTINGS to change the number; 0 switches the offer off.
+const FREE_LISTINGS = Math.max(0, Number(process.env.FREE_LISTINGS ?? 50) || 0);
 const GUIDE = require('./public/guide.js'); // landlord guide text, shared with the browser
 
 // ---------- helpers ----------
@@ -419,9 +419,7 @@ route('POST', '/api/listings', (req, res, p, body) => {
   ).run(u.id, f.title, f.description, f.listing_type, f.price, f.property_type, f.bedrooms, f.bathrooms, f.address, f.city, f.postcode, JSON.stringify(images), now());
   geo.geocodeListing(Number(r.lastInsertRowid)).catch(() => {});
   const id = Number(r.lastInsertRowid);
-  if (!freeEligible(u.id)) return { status: 201, body: { id } };
-  publishFree({ id, ...f }, u);
-  return { status: 201, body: { id, free: true } };
+  return { status: 201, body: { id } };
 });
 
 function ownedListing(req, id) {
@@ -908,8 +906,8 @@ function pageInfo(url) {
   }
   if (top === 'sell') { info.title = 'Sell or let your property – HomePost'; info.desc = 'List your property on HomePost and reach buyers and renters directly, with no agent fees.'; info.canonical = BASE_URL + '/sell'; return info; }
   if (top === 'let-a-room') {
-    info.title = 'Letting a room? List it free – HomePost';
-    info.desc = (freeLeft() > 0 ? 'List your first room free for 30 days' : 'Message us to list your first room free for 30 days') + ', with no agent fees or commission. Plus a plain-English checklist for taking in a lodger in England.';
+    info.title = freeLeft() > 0 ? 'Letting a room? List it free – HomePost' : 'Letting a room? – HomePost';
+    info.desc = (freeLeft() > 0 ? 'List your first room free for 30 days' : 'List your room') + ', with no agent fees or commission. Plus a plain-English checklist for taking in a lodger in England.';
     info.canonical = BASE_URL + '/let-a-room';
     info.body = '<h1>Letting a room?</h1><p>' + esc(info.desc) + '</p><h2>' + esc(GUIDE.title) + '</h2><p>' + esc(GUIDE.intro) + '</p>'
       + GUIDE.sections.map(([t, ps]) => '<h3>' + esc(t) + '</h3>' + ps.map((p) => '<p>' + esc(p) + '</p>').join('')).join('') + '<p>' + esc(GUIDE.disclaimer) + '</p>';
