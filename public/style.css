@@ -207,3 +207,7 @@ a.stat:hover { transform: translateY(-2px); }
 .srcs th:not(:first-child), .srcs td:not(:first-child) { text-align: right; width: 80px; }
 .srcs td { padding: 7px 8px; border-top: 1px solid var(--line, #e6e8ee); vertical-align: middle; }
 .srcs td i { display: block; height: 5px; background: var(--gold); border-radius: 3px; margin-top: 4px; }
+.guide { max-width: 760px; margin-top: 28px; line-height: 1.65; }
+.guide h3 { margin-bottom: 4px; }
+label.check { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+label.check input { width: auto; }

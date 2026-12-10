@@ -26,6 +26,7 @@ const MIME = {
 };
 const PROPERTY_TYPES = ['Detached', 'Semi-detached', 'Terraced', 'Flat', 'Room / house share', 'Bungalow', 'Cottage', 'Land', 'Other'];
 const ROOM_TYPE = 'Room / house share';
+const GUIDE = require('./public/guide.js'); // landlord guide text, shared with the browser
 
 // ---------- helpers ----------
 class HttpError extends Error {
@@ -876,6 +877,21 @@ function pageInfo(url) {
     return info;
   }
   if (top === 'sell') { info.title = 'Sell or let your property – HomePost'; info.desc = 'List your property on HomePost and reach buyers and renters directly, with no agent fees.'; info.canonical = BASE_URL + '/sell'; return info; }
+  if (top === 'let-a-room') {
+    info.title = 'Letting a room in Hull? List it free – HomePost';
+    info.desc = 'List your room free for your first 30 days, with no agent fees or commission. Plus a plain-English checklist for taking in a lodger in England.';
+    info.canonical = BASE_URL + '/let-a-room';
+    info.body = '<h1>Letting a room in Hull?</h1><p>' + esc(info.desc) + '</p><h2>' + esc(GUIDE.title) + '</h2><p>' + esc(GUIDE.intro) + '</p>'
+      + GUIDE.sections.map(([t, ps]) => '<h3>' + esc(t) + '</h3>' + ps.map((p) => '<p>' + esc(p) + '</p>').join('')).join('') + '<p>' + esc(GUIDE.disclaimer) + '</p>';
+    return info;
+  }
+  if (top === 'room-rent-calculator') {
+    info.title = 'Hull room rent calculator – what could your room earn? | HomePost';
+    info.desc = `The average room rent in Hull is £${GUIDE.hull.rent} a month with bills included (SpareRoom, ${GUIDE.hull.period}). See your yearly income and the Rent a Room tax-free amount.`;
+    info.canonical = BASE_URL + '/room-rent-calculator';
+    info.body = '<h1>Hull room rent calculator</h1><p>' + esc(info.desc) + '</p>';
+    return info;
+  }
   const LEGAL_TITLES = { terms: 'Terms of use', privacy: 'Privacy policy', cookies: 'Cookies' };
   if (LEGAL_TITLES[top]) { info.title = `${LEGAL_TITLES[top]} – HomePost`; info.desc = `${LEGAL_TITLES[top]} for HomePost.`; info.canonical = `${BASE_URL}/${top}`; return info; }
   if (PRIVATE_PAGES.has(top)) { info.robots = 'noindex,nofollow'; info.canonical = null; info.title = 'HomePost'; return info; }
@@ -944,7 +960,7 @@ function sitemapXml() {
   const rows = db.prepare('SELECT id, title, created_at FROM listings WHERE removed = 0 AND is_test = 0 AND paid_until > ? ORDER BY id DESC LIMIT 45000').all(now());
   const u = (loc, mod) => `<url><loc>${esc(loc)}</loc>${mod ? `<lastmod>${new Date(mod).toISOString().slice(0, 10)}</lastmod>` : ''}</url>`;
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + [u(BASE_URL + '/'), u(BASE_URL + '/search'), u(BASE_URL + '/sell'), u(BASE_URL + '/terms'), u(BASE_URL + '/privacy'), u(BASE_URL + '/cookies'), ...rows.map((l) => u(BASE_URL + listingPathOf(l), l.created_at))].join('\n') + '\n</urlset>\n';
+    + [u(BASE_URL + '/'), u(BASE_URL + '/search'), u(BASE_URL + '/sell'), u(BASE_URL + '/let-a-room'), u(BASE_URL + '/room-rent-calculator'), u(BASE_URL + '/terms'), u(BASE_URL + '/privacy'), u(BASE_URL + '/cookies'), ...rows.map((l) => u(BASE_URL + listingPathOf(l), l.created_at))].join('\n') + '\n</urlset>\n';
 }
 
 function safeJoin(base, rel) {

@@ -361,6 +361,56 @@ function pageAuth(mode) {
     h('p', {}, signup ? ['Already registered? ', h('a', { href: '/login' }, 'Log in')] : ['New here? ', h('a', { href: '/signup' }, 'Sign up free')])));
 }
 
+// Landing page and guide for people letting a room in their own home.
+function pageLetRoom() {
+  const start = () => h('a', { class: 'btn gold', href: me ? '/listing-form' : '/signup' }, 'Create your room listing');
+  const mail = h('a', { href: 'mailto:' + BIZ.email + '?subject=Free%20room%20listing' }, BIZ.email);
+  show(
+    h('section', { class: 'hero' }, h('h1', {}, 'Letting a room in Hull?'), h('p', {}, `List it free for your first ${config.days} days. No agent fees and no commission. Enquiries come straight to you.`), start()),
+    h('div', { class: 'grid' }, ...[
+      ['1. Create your listing', 'Sign up, choose “Room / house share” and add photos, rent and a description.'],
+      ['2. Do not pay: email us', 'When you reach the payment page, stop there and email us your listing headline. We switch your first listing on for free.'],
+      ['3. Get enquiries', `Messages arrive in your dashboard and email. After the free ${config.days} days it is ${fee()} per ${config.days} days, only if you choose to renew.`],
+    ].map(([t, p], i) => h('div', { class: 'panel' }, h('h3', { style: 'margin-top:0' }, t), h('p', { class: 'meta' }, p), i === 1 && h('p', { class: 'meta' }, mail)))),
+    h('p', { class: 'meta' }, 'Free offer is for early listings only. Not sure what to charge? ', h('a', { href: '/room-rent-calculator' }, 'Try the room rent calculator'), '.'),
+    h('article', { class: 'guide' }, h('h2', {}, GUIDE.title), h('p', {}, GUIDE.intro),
+      ...GUIDE.sections.flatMap(([t, ps]) => [h('h3', {}, t), ...ps.map((p) => h('p', {}, p))]),
+      h('div', { class: 'notice' }, `${GUIDE.disclaimer} Checked ${GUIDE.checked}.`),
+      h('ul', {}, GUIDE.links.map(([t, u]) => h('li', {}, h('a', { href: u, target: '_blank', rel: 'noopener' }, t)))),
+      h('p', {}, start())));
+}
+
+// Rent calculator: the user's own figure against the Hull average and the Rent a Room tax-free amount.
+function pageRentCalc() {
+  const gbp = (n) => '£' + Math.round(n).toLocaleString('en-GB');
+  const rent = h('input', { type: 'number', min: 1, max: 5000, value: GUIDE.hull.rent, inputmode: 'numeric' });
+  const months = h('input', { type: 'number', min: 1, max: 12, value: 12, inputmode: 'numeric' });
+  const shared = h('input', { type: 'checkbox' });
+  const out = h('div', { class: 'panel', 'aria-live': 'polite' });
+  const draw = () => {
+    const r = Number(rent.value), m = Math.min(12, Math.max(1, Math.floor(Number(months.value) || 12)));
+    if (!(r > 0)) return out.replaceChildren(h('p', { class: 'meta' }, 'Enter a monthly rent to see the figures.'));
+    const year = r * m, free = shared.checked ? GUIDE.rentARoom / 2 : GUIDE.rentARoom, diff = r - GUIDE.hull.rent;
+    const compare = Math.abs(diff) < 1 ? 'the same as' : `${gbp(Math.abs(diff))} a month ${diff > 0 ? 'above' : 'below'}`;
+    out.replaceChildren(...clean([
+      h('div', { class: 'price' }, gbp(year) + ' a year'),
+      h('p', {}, `About ${gbp(r * 12 / 52)} a week. Your rent is ${compare} the Hull average of ${gbp(GUIDE.hull.rent)}.`),
+      year <= free ? h('div', { class: 'notice' }, `This is within the ${gbp(free)} Rent a Room tax-free amount, with ${gbp(free - year)} to spare.`)
+        : h('div', { class: 'notice' }, `This is ${gbp(year - free)} over the ${gbp(free)} Rent a Room tax-free amount, so you would need to complete a tax return.`),
+      h('a', { class: 'btn gold', href: '/let-a-room' }, 'List your room free'),
+    ]));
+  };
+  [rent, months, shared].forEach((el) => el.addEventListener('input', draw));
+  draw();
+  show(h('h1', {}, 'Hull room rent calculator'),
+    h('p', {}, 'See what a room could earn you in a year, how it compares with the Hull average and whether it fits within the tax-free Rent a Room amount.'),
+    h('div', { class: 'panel' },
+      h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Monthly rent you plan to charge (£)'), rent), h('div', {}, h('label', {}, 'Months let per year'), months)),
+      h('label', { class: 'check' }, shared, ' I share the rental income with someone else')),
+    out,
+    h('p', { class: 'meta' }, 'Hull average: ', h('a', { href: GUIDE.hull.source, target: '_blank', rel: 'noopener' }, 'SpareRoom Rental Index'), `, ${GUIDE.hull.period}, adverts with bills included. It is an average of asking rents, not a valuation: size, area, en-suite and bills all change what a room can get. Count any extra charges for bills or meals as income too. General information only, not tax advice.`));
+}
+
 function pageSell() {
   show(h('section', { class: 'hero' }, h('h1', {}, 'Sell or let your property'), h('p', {}, `Reach buyers and renters directly. ${fee()} per listing for every ${config.days} days, and you stay in control and can renew or remove any time.`),
       h('a', { class: 'btn gold', href: me ? '/listing-form' : '/signup' }, me ? 'Create a listing' : 'Sign up to get started')),
@@ -639,6 +689,8 @@ async function router() {
       case 'login': return pageAuth('login');
       case 'signup': return pageAuth('signup');
       case 'sell': return pageSell();
+      case 'let-a-room': return pageLetRoom();
+      case 'room-rent-calculator': return pageRentCalc();
       case 'dashboard': return await pageDashboard(q);
       case 'saved': return await pageSaved();
       case 'listing-form': return await pageListingForm(parts[1]);
