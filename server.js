@@ -621,7 +621,7 @@ function trafficStats() {
 // Admin-only: clearly labelled test listings so the site can be demonstrated. They cannot receive enquiries,
 // are kept out of Google, the sitemap and email alerts, expire after one listing period, and can all be deleted at once.
 const TEST_LISTINGS = [
-  ['sale', 185000, 'Terraced', 3, 1, 'Hull', 'HU1', 53.7457, -0.3367],
+  ['sale', 185000, 'Terraced', 3, 1, 'Leicester', 'LE1', 52.6369, -1.1398],
   ['rent', 750, 'Flat', 2, 1, 'Leeds', 'LS1', 53.8008, -1.5491],
   ['sale', 265000, 'Semi-detached', 3, 2, 'Manchester', 'M1', 53.4808, -2.2426],
   ['rent', 1850, 'Flat', 1, 1, 'London', 'E1', 51.5154, -0.0721],
@@ -908,16 +908,16 @@ function pageInfo(url) {
   if (top === 'sell') { info.title = 'Sell or let your property – HomePost'; info.desc = 'List your property on HomePost and reach buyers and renters directly, with no agent fees.'; info.canonical = BASE_URL + '/sell'; return info; }
   if (top === 'let-a-room') {
     const free = freeLeft() > 0;
-    info.title = free ? 'Letting a room in Hull? List it free – HomePost' : 'Letting a room in Hull? – HomePost';
+    info.title = free ? 'Letting a room? List it free – HomePost' : 'Letting a room? – HomePost';
     info.desc = (free ? 'List your first room free for 30 days' : 'List your room') + ', with no agent fees or commission. Plus a plain-English checklist for taking in a lodger in England.';
     info.canonical = BASE_URL + '/let-a-room';
-    info.body = '<h1>Letting a room in Hull?</h1><p>' + esc(info.desc) + '</p><h2>' + esc(GUIDE.title) + '</h2><p>' + esc(GUIDE.intro) + '</p>'
+    info.body = '<h1>Letting a room?</h1><p>' + esc(info.desc) + '</p><h2>' + esc(GUIDE.title) + '</h2><p>' + esc(GUIDE.intro) + '</p>'
       + GUIDE.sections.map(([t, ps]) => '<h3>' + esc(t) + '</h3>' + ps.map((p) => '<p>' + esc(p) + '</p>').join('')).join('') + '<p>' + esc(GUIDE.disclaimer) + '</p>';
     return info;
   }
   if (top === 'room-rent-calculator') {
     info.title = 'Room rent calculator – what could your room earn? | HomePost';
-    info.desc = `The average room rent in Hull is £${GUIDE.hull.rent} a month with bills included (SpareRoom, ${GUIDE.hull.period}). See your yearly income and the Rent a Room tax-free amount.`;
+    info.desc = `The average UK room rent is £${GUIDE.average.rent} a month with bills included (SpareRoom, ${GUIDE.average.period}). See your yearly income and the Rent a Room tax-free amount.`;
     info.canonical = BASE_URL + '/room-rent-calculator';
     info.body = '<h1>Room rent calculator</h1><p>' + esc(info.desc) + '</p>';
     return info;

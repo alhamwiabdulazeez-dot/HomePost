@@ -367,7 +367,7 @@ function pageLetRoom() {
   const start = () => h('a', { class: 'btn gold', href: me ? '/listing-form' : '/signup' }, 'Create your room listing');
   const free = freeNow();
   show(
-    h('section', { class: 'hero' }, h('h1', {}, 'Letting a room in Hull?'), h('p', {}, `${free ? `List your first room free for ${config.days} days.` : `List your room for ${fee()} per ${config.days} days.`} No agent fees and no commission. Enquiries come straight to you.`), start()),
+    h('section', { class: 'hero' }, h('h1', {}, 'Letting a room?'), h('p', {}, `${free ? `List your first room free for ${config.days} days.` : `List your room for ${fee()} per ${config.days} days.`} No agent fees and no commission. Enquiries come straight to you.`), start()),
     h('div', { class: 'grid' }, ...[
       ['1. Create your account', 'Sign up in under a minute.'],
       ['2. Add your room', `Choose “Room / house share”, add photos, rent and a description. ${free ? 'It goes live straight away, no card needed.' : 'Pay securely to go live.'}`],
@@ -381,21 +381,21 @@ function pageLetRoom() {
       h('p', {}, start())));
 }
 
-// Rent calculator: the user's own figure against the Hull average and the Rent a Room tax-free amount.
+// Rent calculator: the user's own figure against the UK average and the Rent a Room tax-free amount.
 function pageRentCalc() {
   const gbp = (n) => '£' + Math.round(n).toLocaleString('en-GB');
-  const rent = h('input', { type: 'number', min: 1, max: 5000, value: GUIDE.hull.rent, inputmode: 'numeric' });
+  const rent = h('input', { type: 'number', min: 1, max: 5000, value: GUIDE.average.rent, inputmode: 'numeric' });
   const months = h('input', { type: 'number', min: 1, max: 12, value: 12, inputmode: 'numeric' });
   const shared = h('input', { type: 'checkbox' });
   const out = h('div', { class: 'panel', 'aria-live': 'polite' });
   const draw = () => {
     const r = Number(rent.value), m = Math.min(12, Math.max(1, Math.floor(Number(months.value) || 12)));
     if (!(r > 0)) return out.replaceChildren(h('p', { class: 'meta' }, 'Enter a monthly rent to see the figures.'));
-    const year = r * m, free = shared.checked ? GUIDE.rentARoom / 2 : GUIDE.rentARoom, diff = r - GUIDE.hull.rent;
+    const year = r * m, free = shared.checked ? GUIDE.rentARoom / 2 : GUIDE.rentARoom, diff = r - GUIDE.average.rent;
     const compare = Math.abs(diff) < 1 ? 'the same as' : `${gbp(Math.abs(diff))} a month ${diff > 0 ? 'above' : 'below'}`;
     out.replaceChildren(...clean([
       h('div', { class: 'price' }, gbp(year) + ' a year'),
-      h('p', {}, `About ${gbp(r * 12 / 52)} a week. Your rent is ${compare} the Hull average of ${gbp(GUIDE.hull.rent)}.`),
+      h('p', {}, `About ${gbp(r * 12 / 52)} a week. Your rent is ${compare} the UK average of ${gbp(GUIDE.average.rent)}.`),
       year <= free ? h('div', { class: 'notice' }, `This is within the ${gbp(free)} Rent a Room tax-free amount, with ${gbp(free - year)} to spare.`)
         : h('div', { class: 'notice' }, `This is ${gbp(year - free)} over the ${gbp(free)} Rent a Room tax-free amount, so you would need to complete a tax return.`),
       h('a', { class: 'btn gold', href: '/let-a-room' }, freeNow() ? 'List your room free' : 'List your room'),
@@ -409,7 +409,7 @@ function pageRentCalc() {
       h('div', { class: 'row' }, h('div', {}, h('label', {}, 'Monthly rent you plan to charge (£)'), rent), h('div', {}, h('label', {}, 'Months let per year'), months)),
       h('label', { class: 'check' }, shared, ' I share the rental income with someone else')),
     out,
-    h('p', { class: 'meta' }, 'Hull average: ', h('a', { href: GUIDE.hull.source, target: '_blank', rel: 'noopener' }, 'SpareRoom Rental Index'), `, ${GUIDE.hull.period}, adverts with bills included. It is an average of asking rents, not a valuation: size, area, en-suite and bills all change what a room can get. Count any extra charges for bills or meals as income too. General information only, not tax advice.`));
+    h('p', { class: 'meta' }, 'UK average: ', h('a', { href: GUIDE.average.source, target: '_blank', rel: 'noopener' }, 'SpareRoom Rental Index'), `, ${GUIDE.average.period}, adverts with bills included. It is an average of asking rents, not a valuation: size, area, en-suite and bills all change what a room can get, and London pushes the UK figure up, so many towns are well below it. Count any extra charges for bills or meals as income too. General information only, not tax advice.`));
 }
 
 // True when this visitor's next new listing would go live free.

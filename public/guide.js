@@ -3,8 +3,8 @@
 // text so search engines see it. Check the facts against GOV.UK now and then, and update "checked".
 const GUIDE = {
   checked: 'December 2026',
-  // SpareRoom Rental Index: average room rent in Hull, adverts with bills included. Updated quarterly.
-  hull: { rent: 507, period: 'July to September 2026', source: 'https://www.spareroom.co.uk/content/info-landlords/average-rent-uk-top-cities/' },
+  // SpareRoom Rental Index: average UK room rent, adverts with bills included. Updated quarterly.
+  average: { rent: 769, period: 'July to September 2026', source: 'https://www.spareroom.co.uk/rentalindex' },
   rentARoom: 7500,
   title: 'How to let a room in your home (England)',
   intro: 'A plain-English checklist for homeowners and tenants who want to take in a lodger. It is for people who live in the home themselves. Rules are different if you do not live there.',
@@ -24,7 +24,7 @@ const GUIDE = {
       'Make sure the electrics, any appliances you provide and the furniture are safe. Fit a smoke alarm on every floor and a carbon monoxide alarm near fuel-burning appliances, and keep escape routes clear.',
     ]],
     ['5. Check whether you need a licence', [
-      'A home rented to 5 or more people from more than one household, who share facilities, needs a House in Multiple Occupation (HMO) licence. Some councils also license smaller shared homes, so ask your council (in Hull, Hull City Council) if you plan to have more than one lodger.',
+      'A home rented to 5 or more people from more than one household, who share facilities, needs a House in Multiple Occupation (HMO) licence. Some councils also license smaller shared homes, so ask your council if you plan to have more than one lodger.',
     ]],
     ['6. Tax and bills', [
       'Under the Rent a Room Scheme you can receive up to £7,500 a year tax-free for letting furnished accommodation in your own home. It is £3,750 if you share the income with someone else. Above that you need to complete a tax return.',
