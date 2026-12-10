@@ -528,7 +528,7 @@ async function pageListingForm(id) {
 async function pagePay(id) {
   if (!me) return needLogin('/pay/' + id);
   let l;
-  try { l = (await api('GET', '/api/listings/' + id)).listing; } catch (e) { return show(errBox(e.message)); }
+  try { l = (await api('GET', '/api/listings/' + id)).listing; me = (await api('GET', '/api/me')).user || me; } catch (e) { return show(errBox(e.message)); } // ask again: the free offer may have changed since the page loaded
   const err = h('div');
   const free = !!me.free_listing && l.status === 'unpaid';
   const btn = h('button', { class: 'btn', onclick: async () => {
