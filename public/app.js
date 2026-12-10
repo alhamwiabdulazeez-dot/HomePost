@@ -75,7 +75,7 @@ function needLogin(next) { sessionStorage.setItem('hp_next', next); navigate('/l
 function renderNav() {
   nav.replaceChildren(...clean([
     h('a', { href: '/search' }, 'Buy / Rent'),
-    h('a', { href: '/sell' }, 'Sell / Let'),
+    h('a', { href: '/sell' }, 'Sell / Let'), h('a', { href: '/let-a-room' }, 'Let a room'), h('a', { href: '/room-rent-calculator' }, 'Rent calculator'),
     ...(me
       ? [me.is_admin && h('a', { href: '/admin' }, '🛡 Admin'), h('a', { href: '/saved' }, 'Saved'), h('a', { href: '/dashboard' }, me.name.split(' ')[0] + "'s account"),
          h('a', { href: '/', onclick: async (e) => { e.preventDefault(); await api('POST', '/api/logout', {}); me = null; renderNav(); navigate('/'); toast('Logged out'); } }, 'Log out')]
